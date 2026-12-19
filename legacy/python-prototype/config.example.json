@@ -1,0 +1,15 @@
+{
+  "timezone": "America/Chicago",
+  "send_time": "06:00",
+  "to_number": "+1XXXXXXXXXX",
+  "twilio": {
+    "account_sid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "auth_token": "your-twilio-auth-token",
+    "from_number": "+1XXXXXXXXXX"
+  },
+  "calendars": {
+    "google": {"enabled": false, "calendar_id": "primary"},
+    "outlook": {"enabled": false}
+  },
+  "state_file": "state.json"
+}
