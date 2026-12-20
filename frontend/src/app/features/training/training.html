@@ -1,0 +1,128 @@
+<h2>Training</h2>
+
+<section>
+  <h3>Build a weekly plan</h3>
+  <form (submit)="onBuildPlan($event)">
+    <label>
+      Goal
+      <select [value]="goalInput()" (change)="goalInput.set($any($event.target).value)">
+        <option value="MUSCLE">Muscle</option>
+        <option value="ENDURANCE">Endurance</option>
+        <option value="ATHLETIC">Athletic</option>
+      </select>
+    </label>
+    <label>
+      Lift days
+      <input
+        type="number"
+        [value]="liftDaysInput()"
+        (input)="liftDaysInput.set($any($event.target).valueAsNumber)"
+      />
+    </label>
+    <label>
+      Cardio days
+      <input
+        type="number"
+        [value]="cardioDaysInput()"
+        (input)="cardioDaysInput.set($any($event.target).valueAsNumber)"
+      />
+    </label>
+    <label>
+      Week
+      <input
+        type="number"
+        [value]="weekInput()"
+        (input)="weekInput.set($any($event.target).valueAsNumber)"
+      />
+    </label>
+    <button type="submit">Build plan</button>
+  </form>
+
+  @if (planSessions(); as sessions) {
+    @if (deloadWeek()) {
+      <p>Deload week.</p>
+    }
+    <ol>
+      @for (session of sessions; track $index) {
+        <li>{{ session }}</li>
+      }
+    </ol>
+  }
+</section>
+
+<section>
+  <h3>Log a set</h3>
+  <form (submit)="onLogSet($event)">
+    <label>
+      Date
+      <input type="date" [value]="dateInput()" (input)="dateInput.set($any($event.target).value)" />
+    </label>
+    <label>
+      Exercise
+      <input
+        type="text"
+        [value]="exerciseNameInput()"
+        (input)="exerciseNameInput.set($any($event.target).value)"
+      />
+    </label>
+    <label>
+      Set #
+      <input
+        type="number"
+        [value]="setNumberInput()"
+        (input)="setNumberInput.set($any($event.target).value)"
+      />
+    </label>
+    <label>
+      Reps
+      <input
+        type="number"
+        [value]="repsInput()"
+        (input)="repsInput.set($any($event.target).value)"
+      />
+    </label>
+    <label>
+      Weight (lb)
+      <input
+        type="number"
+        step="0.5"
+        [value]="weightInput()"
+        (input)="weightInput.set($any($event.target).value)"
+      />
+    </label>
+    <label>
+      Rep range low
+      <input
+        type="number"
+        [value]="repRangeLowInput()"
+        (input)="repRangeLowInput.set($any($event.target).value)"
+      />
+    </label>
+    <label>
+      Rep range high
+      <input
+        type="number"
+        [value]="repRangeHighInput()"
+        (input)="repRangeHighInput.set($any($event.target).value)"
+      />
+    </label>
+    <button type="submit">Log set</button>
+  </form>
+
+  @if (suggestedNextWeightLb(); as suggestion) {
+    <p>Suggested next weight: {{ suggestion }} lb</p>
+  }
+
+  @if (recentSets().length === 0) {
+    <p>No sets logged yet for this exercise.</p>
+  } @else {
+    <ul>
+      @for (set of recentSets(); track $index) {
+        <li>
+          {{ set.date }} — {{ set.exerciseName }} set {{ set.setNumber }}: {{ set.reps }} reps @
+          {{ set.weightLb }} lb
+        </li>
+      }
+    </ul>
+  }
+</section>
