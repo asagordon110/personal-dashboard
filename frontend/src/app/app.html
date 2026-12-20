@@ -1,5 +1,15 @@
-<main>
+<header>
   <h1>{{ title() }}</h1>
-  <p>Foundation scaffold. Features land one at a time per SPEC.md.</p>
+  <nav>
+    <a routerLink="/today" routerLinkActive="active">Today</a>
+    <a routerLink="/calendar" routerLinkActive="active">Calendar</a>
+    <a routerLink="/training" routerLinkActive="active">Training</a>
+    <a routerLink="/nutrition" routerLinkActive="active">Nutrition</a>
+    <a routerLink="/goals" routerLinkActive="active">Goals</a>
+    <a routerLink="/money" routerLinkActive="active">Money</a>
+  </nav>
+</header>
+
+<main>
   <router-outlet />
 </main>
