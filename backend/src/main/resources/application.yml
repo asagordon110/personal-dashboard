@@ -28,3 +28,9 @@ management:
     web:
       exposure:
         include: health,info
+  health:
+    # No real mail provider is wired up until the morning-brief step (SPEC.md 4.5); without this,
+    # actuator health checks try to open a real SMTP connection using whatever is in
+    # config/application-local.yml and hang/fail until that step configures it for real.
+    mail:
+      enabled: false

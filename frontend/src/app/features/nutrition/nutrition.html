@@ -1,0 +1,51 @@
+<h2>Nutrition</h2>
+
+<section>
+  <h3>Today's targets</h3>
+  @if (targetsData(); as t) {
+    <ul>
+      <li>{{ t.kcal }} kcal</li>
+      <li>{{ t.proteinG }} g protein</li>
+      <li>{{ t.carbsG }} g carbs</li>
+      <li>{{ t.fatG }} g fat</li>
+    </ul>
+  } @else {
+    <p>Loading…</p>
+  }
+</section>
+
+<section>
+  <h3>Weight log</h3>
+  @if (weeklyAverageLb(); as avg) {
+    <p>7-day average: {{ avg }} lb</p>
+  } @else {
+    <p>Not enough data yet for a weekly average.</p>
+  }
+
+  <form (submit)="onSubmit($event)">
+    <label>
+      Date
+      <input type="date" [value]="dateInput()" (input)="dateInput.set($any($event.target).value)" />
+    </label>
+    <label>
+      Weight (lb)
+      <input
+        type="number"
+        step="0.1"
+        [value]="weightInput()"
+        (input)="weightInput.set($any($event.target).value)"
+      />
+    </label>
+    <button type="submit">Log weight</button>
+  </form>
+
+  @if (entries().length === 0) {
+    <p>No weight logged yet.</p>
+  } @else {
+    <ul>
+      @for (entry of entries(); track entry.date) {
+        <li>{{ entry.date }}: {{ entry.weightLb }} lb</li>
+      }
+    </ul>
+  }
+</section>
