@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Full local "CI" gate before a merge commit is created (SPEC.md 9.1, 9.3).
+set -euo pipefail
+
+root_dir="$(git rev-parse --show-toplevel)"
+cd "$root_dir"
+
+./scripts/verify.sh

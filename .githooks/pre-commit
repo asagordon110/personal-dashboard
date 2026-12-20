@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Fast local gate: formatting, secret scan, fast unit tests only.
+# Full checks (integration, E2E) run in the pre-merge-commit hook and scripts/verify.
+set -euo pipefail
+
+root_dir="$(git rev-parse --show-toplevel)"
+cd "$root_dir"
+
+echo "[pre-commit] secret scan (staged changes)"
+if command -v gitleaks >/dev/null 2>&1; then
+	gitleaks protect --staged --redact
+else
+	echo "gitleaks not found on PATH; install it from https://github.com/gitleaks/gitleaks/releases" >&2
+	exit 1
+fi
+
+if git diff --cached --name-only | grep -q '^backend/'; then
+	echo "[pre-commit] backend formatting check (Spotless)"
+	(cd backend && ./mvnw -q -B spotless:check) || {
+		echo "Formatting violations found. Run: (cd backend && ./mvnw spotless:apply)" >&2
+		exit 1
+	}
+
+	echo "[pre-commit] backend fast unit tests"
+	(cd backend && ./mvnw -q -B test)
+fi
+
+if git diff --cached --name-only | grep -q '^frontend/'; then
+	echo "[pre-commit] frontend formatting check (Prettier)"
+	(cd frontend && npx prettier --check "src/**/*.{ts,html,scss}") || {
+		echo "Formatting violations found. Run: (cd frontend && npx prettier --write \"src/**/*.{ts,html,scss}\")" >&2
+		exit 1
+	}
+
+	echo "[pre-commit] frontend lint"
+	(cd frontend && npm run lint)
+
+	echo "[pre-commit] frontend fast unit tests"
+	(cd frontend && npm test)
+fi
+
+echo "[pre-commit] passed"

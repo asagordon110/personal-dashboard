@@ -21,6 +21,7 @@ frontend/.angular/
 frontend/test-results/
 frontend/playwright-report/
 frontend/coverage/
+frontend/openapi.json
 
 # Python
 __pycache__/
