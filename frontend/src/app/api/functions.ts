@@ -13,6 +13,14 @@ export type { LogWeight$Params as LogWeight$Params } from './fn/nutrition-contro
 export { logWeight as logWeight } from './fn/nutrition-controller/log-weight';
 export type { Targets$Params as Targets$Params } from './fn/nutrition-controller/targets';
 export { targets as targets } from './fn/nutrition-controller/targets';
+export type { AddFixedCost$Params as AddFixedCost$Params } from './fn/money-controller/add-fixed-cost';
+export { addFixedCost as addFixedCost } from './fn/money-controller/add-fixed-cost';
+export type { UpdateSavingsBalance$Params as UpdateSavingsBalance$Params } from './fn/money-controller/update-savings-balance';
+export { updateSavingsBalance as updateSavingsBalance } from './fn/money-controller/update-savings-balance';
+export type { UpdateGroceryCost$Params as UpdateGroceryCost$Params } from './fn/money-controller/update-grocery-cost';
+export { updateGroceryCost as updateGroceryCost } from './fn/money-controller/update-grocery-cost';
+export type { Status$Params as Status$Params } from './fn/money-controller/status';
+export { status as status } from './fn/money-controller/status';
 export type { UpdateProgress$Params as UpdateProgress$Params } from './fn/goals-controller/update-progress';
 export { updateProgress as updateProgress } from './fn/goals-controller/update-progress';
 export type { List$Params as List$Params } from './fn/goals-controller/list';

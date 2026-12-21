@@ -1,0 +1,83 @@
+<h2>Money</h2>
+
+@if (status(); as s) {
+  <section>
+    <h3>Savings goal</h3>
+    <progress [value]="s.savingsProgressPercent ?? 0" max="100"></progress>
+    <span>{{ s.savingsProgressPercent ?? 0 }}%</span>
+    <p>{{ s.currentSavingsBalance ?? 0 }} / {{ s.savingsTargetBalance ?? 0 }}</p>
+
+    <label>
+      Update balance
+      <input
+        type="number"
+        step="0.01"
+        [value]="savingsBalanceInput()"
+        (input)="savingsBalanceInput.set($any($event.target).value)"
+      />
+    </label>
+    <button type="button" (click)="updateSavingsBalance()">Update</button>
+
+    <p>Grocery cost of surplus (monthly): {{ s.monthlyGroceryCost ?? 0 }}</p>
+    <label>
+      Update grocery cost
+      <input
+        type="number"
+        step="0.01"
+        [value]="groceryCostInput()"
+        (input)="groceryCostInput.set($any($event.target).value)"
+      />
+    </label>
+    <button type="button" (click)="updateGroceryCost()">Update</button>
+  </section>
+
+  <section>
+    <h3>Fixed costs</h3>
+    @if (s.fixedCosts && s.fixedCosts.length > 0) {
+      <ul>
+        @for (cost of s.fixedCosts; track cost.id) {
+          <li>
+            {{ cost.name }}: {{ cost.monthlyAmount }}
+            @if (cost.endDate) {
+              (until {{ cost.endDate }})
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>No fixed costs yet.</p>
+    }
+    <p>Total active monthly: {{ s.totalActiveMonthlyFixedCosts ?? 0 }}</p>
+
+    <form (submit)="$event.preventDefault(); addFixedCost()">
+      <label>
+        Name
+        <input
+          type="text"
+          [value]="newFixedCostName()"
+          (input)="newFixedCostName.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Monthly amount
+        <input
+          type="number"
+          step="0.01"
+          [value]="newFixedCostAmount()"
+          (input)="newFixedCostAmount.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        End date (optional)
+        <input
+          type="date"
+          [value]="newFixedCostEndDate()"
+          (input)="newFixedCostEndDate.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit">Add fixed cost</button>
+    </form>
+  </section>
+} @else {
+  <p>Loading…</p>
+}
