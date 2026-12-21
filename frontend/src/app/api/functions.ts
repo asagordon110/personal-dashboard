@@ -13,5 +13,9 @@ export type { LogWeight$Params as LogWeight$Params } from './fn/nutrition-contro
 export { logWeight as logWeight } from './fn/nutrition-controller/log-weight';
 export type { Targets$Params as Targets$Params } from './fn/nutrition-controller/targets';
 export { targets as targets } from './fn/nutrition-controller/targets';
+export type { UpdateProgress$Params as UpdateProgress$Params } from './fn/goals-controller/update-progress';
+export { updateProgress as updateProgress } from './fn/goals-controller/update-progress';
+export type { List$Params as List$Params } from './fn/goals-controller/list';
+export { list as list } from './fn/goals-controller/list';
 export type { Today$Params as Today$Params } from './fn/today-controller/today';
 export { today as today } from './fn/today-controller/today';

@@ -1,0 +1,33 @@
+<h2>Goals</h2>
+
+@if (goals().length === 0) {
+  <p>Loading…</p>
+} @else {
+  <ul>
+    @for (goal of goals(); track goal.id) {
+      <li>
+        <h3>{{ goal.title }}</h3>
+        <p>Target: {{ goal.targetDate }}</p>
+        @if (goal.linkedComponent) {
+          <p>Linked to: {{ goal.linkedComponent }}</p>
+        }
+        <progress [value]="goal.progressPercent ?? 0" max="100"></progress>
+        <span>{{ goal.progressPercent ?? 0 }}%</span>
+
+        <div>
+          <label>
+            Update progress (%)
+            <input
+              type="number"
+              min="0"
+              max="100"
+              [value]="progressInput(goal.id ?? 0)"
+              (input)="setProgressInput(goal.id ?? 0, $any($event.target).value)"
+            />
+          </label>
+          <button type="button" (click)="updateProgress(goal.id ?? 0)">Update</button>
+        </div>
+      </li>
+    }
+  </ul>
+}
