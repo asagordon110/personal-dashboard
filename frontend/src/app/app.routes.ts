@@ -17,4 +17,24 @@ export const routes: Routes = [
   },
   { path: 'goals', loadComponent: () => import('./features/goals/goals').then((m) => m.Goals) },
   { path: 'money', loadComponent: () => import('./features/money/money').then((m) => m.Money) },
+  {
+    path: 'bucket-list',
+    loadComponent: () => import('./features/bucket-list/bucket-list').then((m) => m.BucketList),
+  },
+  {
+    path: 'habits',
+    loadComponent: () => import('./features/habits/habits').then((m) => m.Habits),
+  },
+  {
+    path: 'weekly',
+    loadComponent: () => import('./features/weekly/weekly').then((m) => m.Weekly),
+  },
+  {
+    path: 'quarterly',
+    loadComponent: () => import('./features/quarterly/quarterly').then((m) => m.Quarterly),
+  },
+  {
+    path: 'yearly',
+    loadComponent: () => import('./features/yearly/yearly').then((m) => m.Yearly),
+  },
 ];

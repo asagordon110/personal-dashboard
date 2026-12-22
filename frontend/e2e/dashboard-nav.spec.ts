@@ -13,6 +13,11 @@ test('the dashboard nav reaches every section', async ({ page }) => {
     ['Nutrition', 'Nutrition'],
     ['Goals', 'Goals'],
     ['Money', 'Money'],
+    ['Bucket List', 'Bucket List'],
+    ['Habits', 'Habit Tracker'],
+    ['Weekly', 'Weekly Review'],
+    ['Quarterly', 'Quarterly review'],
+    ['Yearly', 'Yearly vision board'],
     ['Today', 'Today'],
   ];
 
@@ -20,4 +25,12 @@ test('the dashboard nav reaches every section', async ({ page }) => {
     await page.getByRole('link', { name: linkText, exact: true }).click();
     await expect(page.locator('h2')).toHaveText(heading);
   }
+});
+
+test('the Today page aggregates real data from the other four features', async ({ page }) => {
+  await page.goto('/');
+
+  // Nutrition targets always compute from a default weight, so this never stays a placeholder.
+  await expect(page.getByText(/\d+ kcal/)).toBeVisible();
+  await expect(page.getByText('Nothing yet.')).toHaveCount(0);
 });

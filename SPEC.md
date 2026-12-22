@@ -95,10 +95,32 @@ Each component is delivered as a slice: Flyway migration, domain logic, REST end
 - Added grocery cost of the calorie surplus next to savings progress.
 - Store money as `NUMERIC(12,2)` in Postgres and `BigDecimal` in Java. Never use floating point for money.
 
-### 4.8 Restaurant and fast-food list
+### 4.8 Bucket list
 
-- Filter for the owner's current phase: high protein, enough calories for a surplus, not overly processed when possible.
-- Needs a stable rule set before building (see open questions). Lowest priority.
+- A flat list of life bucket-list items: description, done flag, created date.
+- Add an item; check it off. No categories or dates beyond creation for v1.
+
+### 4.9 Habit tracker
+
+- A separate page: a list of habits, each with a 7-day (Mon–Sun) grid of checkboxes for the current week.
+- Checking a box toggles that habit done for that day. Every week's grid is persisted (stored as check-in rows, not overwritten), so history is never lost, even though the page itself only shows the current week for v1.
+- Add a habit by name. No per-habit editing/archiving for v1.
+
+### 4.10 Weekly review
+
+- One page per the current week (Monday–Sunday, computed from the owner's timezone): a main-focus free-text field, a read-only strip of the week's training days, a free-text reading-notes field, and a list of wins.
+- The training-day strip is **derived from the Training log, not a manual toggle**: a day shows as trained because a set was logged that day on the Training page. This keeps one source of truth for "did I train" instead of a second, driftable one.
+- Wins are add-only for v1 (no edit/delete).
+
+### 4.11 Quarterly review
+
+- Same shape as the weekly review's reading-notes and wins list, scoped to the current calendar quarter instead of the week. No main-focus field or training strip.
+
+### 4.12 Yearly vision board
+
+- Four open-ended panels for the current year: life vision, yearly goals, what to focus on, what to change. All free text, independent of the structured Goals feature (section 4.6) — this is a separate, less-structured yearly reflection, not a duplicate goal tracker.
+- Below the panels: a user-managed list of "focus buckets" (title + free-text body), added over the year. Add-only for v1.
+- Also includes the same reading-notes field and wins list as the weekly/quarterly reviews.
 
 ## 5. Platform and technology
 
@@ -318,14 +340,17 @@ Record each significant decision in `docs/adr/NNNN-title.md` (context, decision,
 4. **Goals / vision board** with seeded 2027 goals.
 5. **Money widget.**
 6. **Unified calendar, read-only** (Google first, then Outlook).
-7. **Morning brief by Gmail** at 6am, reusing the Today query.
-8. **Restaurant list** (after the owner defines the rules).
-9. Delete `legacy/python-prototype/` once everything is ported.
+7. **Bucket list.**
+8. **Habit tracker.**
+9. **Weekly review** (main focus, training-day strip, reading notes, wins).
+10. **Quarterly review** (reading notes, wins).
+11. **Yearly vision board** (four panels, focus buckets, reading notes, wins).
+12. **Morning brief by Gmail** at 6am, reusing the Today query.
+13. Delete `legacy/python-prototype/` once everything is ported.
 
 ## 12. Open questions for the owner
 
 - Equipment: full commercial gym, or anything missing (for example, no sled or rower)?
-- Restaurant list rules: what calorie and protein floor per meal, any chains to prefer or skip, and a price ceiling?
 - Which email accounts and senders/keywords count as "notable" for the brief?
 - Java 25 now (needs install) or start on the installed Java 21?
 - Does the app need to start automatically at login (for the 6am brief), or will the owner start it manually?
