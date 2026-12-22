@@ -1,4 +1,4 @@
-package com.projecttheme.calendar.adapter.out.google;
+package com.projecttheme.shared.google;
 
 import com.google.api.client.auth.oauth2.AuthorizationCodeFlow;
 import com.google.api.client.auth.oauth2.Credential;
@@ -12,9 +12,9 @@ public class GoogleOAuthService {
   private static final String OWNER_USER_ID = "owner";
 
   private final AuthorizationCodeFlow flow;
-  private final GoogleCalendarProperties properties;
+  private final GoogleOAuthProperties properties;
 
-  public GoogleOAuthService(AuthorizationCodeFlow flow, GoogleCalendarProperties properties) {
+  public GoogleOAuthService(AuthorizationCodeFlow flow, GoogleOAuthProperties properties) {
     this.flow = flow;
     this.properties = properties;
   }

@@ -29,20 +29,26 @@ management:
       exposure:
         include: health,info
   health:
-    # No real mail provider is wired up until the morning-brief step (SPEC.md 4.5); without this,
-    # actuator health checks try to open a real SMTP connection using whatever is in
-    # config/application-local.yml and hang/fail until that step configures it for real.
+    # Actuator health checks open a real SMTP connection; until config/application-local.yml has
+    # the owner's real Gmail address and app password (not the example placeholders), this hangs
+    # or fails, so it stays off.
     mail:
       enabled: false
 
 projecttheme:
+  google:
+    # client-id / client-secret come from config/application-local.yml (git-ignored); everything
+    # else here is non-secret and safe to default to the real Google endpoints. One token covers
+    # every Google scope the app needs (Calendar, Gmail) - shared across features.
+    authorization-server-url: "https://accounts.google.com/o/oauth2/v2/auth"
+    token-server-url: "https://oauth2.googleapis.com/token"
+    scopes:
+      - "https://www.googleapis.com/auth/calendar.readonly"
+      - "https://www.googleapis.com/auth/gmail.readonly"
+    token-store-directory: "../config/tokens/google"
+    redirect-uri: "http://127.0.0.1:8080/google/oauth2callback"
   calendar:
-    google:
-      # client-id / client-secret come from config/application-local.yml (git-ignored); everything
-      # else here is non-secret and safe to default to the real Google endpoints.
-      authorization-server-url: "https://accounts.google.com/o/oauth2/v2/auth"
-      token-server-url: "https://oauth2.googleapis.com/token"
-      calendar-api-root-url: "https://www.googleapis.com/"
-      scope: "https://www.googleapis.com/auth/calendar.readonly"
-      token-store-directory: "../config/tokens/google"
-      redirect-uri: "http://127.0.0.1:8080/calendar/google/oauth2callback"
+    api-root-url: "https://www.googleapis.com/"
+  morning-brief:
+    gmail-api-root-url: "https://www.googleapis.com/"
+    cron: "0 0 6 * * *"

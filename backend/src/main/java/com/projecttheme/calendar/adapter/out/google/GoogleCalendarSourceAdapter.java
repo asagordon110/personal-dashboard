@@ -11,25 +11,28 @@ import com.google.api.services.calendar.model.Events;
 import com.projecttheme.calendar.application.port.out.CalendarSource;
 import com.projecttheme.calendar.domain.CalendarEvent;
 import com.projecttheme.calendar.domain.CalendarProvider;
+import com.projecttheme.shared.google.GoogleOAuthService;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.util.List;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 @Component
+@EnableConfigurationProperties(CalendarApiProperties.class)
 public class GoogleCalendarSourceAdapter implements CalendarSource {
 
   private static final String PRIMARY_CALENDAR_ID = "primary";
 
   private final GoogleOAuthService oAuthService;
-  private final GoogleCalendarProperties properties;
+  private final CalendarApiProperties properties;
   private final HttpTransport httpTransport;
   private final JsonFactory jsonFactory;
 
   public GoogleCalendarSourceAdapter(
       GoogleOAuthService oAuthService,
-      GoogleCalendarProperties properties,
+      CalendarApiProperties properties,
       HttpTransport httpTransport,
       JsonFactory jsonFactory) {
     this.oAuthService = oAuthService;
@@ -58,7 +61,7 @@ public class GoogleCalendarSourceAdapter implements CalendarSource {
       Calendar calendarClient =
           new Calendar.Builder(httpTransport, jsonFactory, credential)
               .setApplicationName("Project Theme")
-              .setRootUrl(properties.calendarApiRootUrl())
+              .setRootUrl(properties.apiRootUrl())
               .build();
       Events events =
           calendarClient

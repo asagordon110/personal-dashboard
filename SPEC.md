@@ -67,14 +67,14 @@ Each component is delivered as a slice: Flyway migration, domain logic, REST end
 - Log weight and adherence in Postgres.
 - Later: recipes sized to the targets, a weekly grocery list, and grocery cost tracked against the savings goal. A meal-plan optimizer is the most likely Python candidate (section 5.2).
 
-### 4.5 Morning brief (email) — **status: channel chosen, build after the UI**
+### 4.5 Morning brief (email) — **status: built**
 
 - Channel: **Gmail SMTP with an App Password**, sent to the owner's own inbox. (Requires 2-Step Verification on the Google account.)
 - Sender is an adapter behind a `Notifier` port, so Telegram or ntfy can be added later without changing the brief logic.
 - Runs every day at **6:00am America/Chicago** (Spring `@Scheduled` cron with an explicit zone).
-- Content: today's calendar events, notable emails (subject and sender only, filtered by sender and keyword), today's training session, and meal targets.
+- Content: today's calendar events, notable emails (subject and sender only, filtered to unread mail in Gmail's Primary tab from the last 24 hours), today's training session, and meal targets. Reads Gmail (`gmail.readonly`) using the same Google OAuth connection as Calendar — one owner, one Google identity, one token.
 - Sends once per day. A `brief_delivery` table with a unique constraint on the date prevents duplicates. This replaces `state.json`.
-- Has a dry-run endpoint/flag that renders the brief without sending.
+- Has a dry-run endpoint (`GET /morning-brief/dry-run`) that renders the brief without sending. Backend-only: unlike every other component, the brief has no Angular page, since it's an outbound email rather than something to browse to.
 - Twilio is dropped: the free trial cannot send custom message bodies. The old Python Twilio code stays in `legacy/` for reference only.
 
 ### 4.6 Vision board and goals
@@ -351,13 +351,13 @@ Record each significant decision in `docs/adr/NNNN-title.md` (context, decision,
 ## 12. Open questions for the owner
 
 - Equipment: full commercial gym, or anything missing (for example, no sled or rower)?
-- Which email accounts and senders/keywords count as "notable" for the brief?
 - Java 25 now (needs install) or start on the installed Java 21?
-- Does the app need to start automatically at login (for the 6am brief), or will the owner start it manually?
 
 ## 13. Decisions log (answered questions)
 
 - Morning brief channel: **Gmail**.
+- Notable emails: **unread mail in Gmail's Primary tab from the last 24 hours**.
+- Auto-start: the app **auto-starts at login** so the 6am brief can run unattended.
 - Training: **5 days a week, 90 minutes minimum**.
 - Goals: currently 180 lb, aiming for 195 lb; building cardio, muscle, and athletic training.
 - UI: **local web UI first, then the scheduled text**.

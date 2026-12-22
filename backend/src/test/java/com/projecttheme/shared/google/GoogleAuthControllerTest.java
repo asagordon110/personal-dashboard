@@ -1,4 +1,4 @@
-package com.projecttheme.calendar.adapter.out.google;
+package com.projecttheme.shared.google;
 
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.assertj.MockMvcTester.create;
@@ -23,7 +23,7 @@ class GoogleAuthControllerTest {
 
     create(mockMvc)
         .get()
-        .uri("/calendar/google/authorize")
+        .uri("/google/authorize")
         .assertThat()
         .hasStatus3xxRedirection()
         .hasRedirectedUrl("https://accounts.google.com/o/oauth2/v2/auth?client_id=abc");
@@ -33,7 +33,7 @@ class GoogleAuthControllerTest {
   void exchangesTheCodeOnCallbackAndConfirms() {
     create(mockMvc)
         .get()
-        .uri("/calendar/google/oauth2callback?code=test-code")
+        .uri("/google/oauth2callback?code=test-code")
         .assertThat()
         .hasStatusOk()
         .bodyText()

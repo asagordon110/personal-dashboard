@@ -1,4 +1,4 @@
-package com.projecttheme.calendar.adapter.out.google;
+package com.projecttheme.shared.google;
 
 import java.net.URI;
 import org.springframework.http.MediaType;
@@ -9,11 +9,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The one-time Google connect flow (SPEC.md 4.2). Opened by hand in a browser, not called by the
- * SPA.
+ * The one-time Google connect flow, shared by every feature that reads Google data (Calendar,
+ * Gmail). Opened by hand in a browser, not called by the SPA.
  */
 @RestController
-@RequestMapping("/calendar/google")
+@RequestMapping("/google")
 public class GoogleAuthController {
 
   private final GoogleOAuthService googleOAuthService;

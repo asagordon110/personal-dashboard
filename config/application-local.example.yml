@@ -18,10 +18,10 @@ spring:
             enable: true
 
 projecttheme:
+  google:
+    client-id: "your-google-oauth-client-id"
+    client-secret: "your-google-oauth-client-secret"
   calendar:
-    google:
-      client-id: "your-google-oauth-client-id"
-      client-secret: "your-google-oauth-client-secret"
     outlook:
       client-id: "your-azure-app-client-id"
       client-secret: "your-azure-app-client-secret"

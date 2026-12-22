@@ -16,6 +16,9 @@ import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.projecttheme.calendar.application.port.out.CalendarSource;
 import com.projecttheme.calendar.application.port.out.CalendarSourceContractTest;
+import com.projecttheme.shared.google.GoogleOAuthConfig;
+import com.projecttheme.shared.google.GoogleOAuthProperties;
+import com.projecttheme.shared.google.GoogleOAuthService;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
@@ -40,21 +43,25 @@ class GoogleCalendarSourceContractTest extends CalendarSourceContractTest {
     wireMockServer.start();
     configureFor("localhost", wireMockServer.port());
 
-    GoogleCalendarProperties properties =
-        new GoogleCalendarProperties(
+    GoogleOAuthProperties oAuthProperties =
+        new GoogleOAuthProperties(
             "test-client-id",
             "test-client-secret",
             wireMockServer.baseUrl() + "/o/oauth2/v2/auth",
             wireMockServer.baseUrl() + "/token",
-            wireMockServer.baseUrl() + "/",
-            "https://www.googleapis.com/auth/calendar.readonly",
+            List.of("https://www.googleapis.com/auth/calendar.readonly"),
             tokenStoreDirectory.toString(),
-            "http://127.0.0.1:8080/calendar/google/oauth2callback");
-    AuthorizationCodeFlow flow = GoogleOAuthConfig.buildFlow(properties);
-    oAuthService = new GoogleOAuthService(flow, properties);
+            "http://127.0.0.1:8080/google/oauth2callback");
+    AuthorizationCodeFlow flow = GoogleOAuthConfig.buildFlow(oAuthProperties);
+    oAuthService = new GoogleOAuthService(flow, oAuthProperties);
+    CalendarApiProperties calendarApiProperties =
+        new CalendarApiProperties(wireMockServer.baseUrl() + "/");
     adapter =
         new GoogleCalendarSourceAdapter(
-            oAuthService, properties, new NetHttpTransport(), GsonFactory.getDefaultInstance());
+            oAuthService,
+            calendarApiProperties,
+            new NetHttpTransport(),
+            GsonFactory.getDefaultInstance());
   }
 
   @AfterEach

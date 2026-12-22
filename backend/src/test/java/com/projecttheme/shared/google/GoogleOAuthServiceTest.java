@@ -1,4 +1,4 @@
-package com.projecttheme.calendar.adapter.out.google;
+package com.projecttheme.shared.google;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.configureFor;
@@ -14,6 +14,7 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,16 +33,17 @@ class GoogleOAuthServiceTest {
     wireMockServer.start();
     configureFor("localhost", wireMockServer.port());
 
-    GoogleCalendarProperties properties =
-        new GoogleCalendarProperties(
+    GoogleOAuthProperties properties =
+        new GoogleOAuthProperties(
             "test-client-id",
             "test-client-secret",
             wireMockServer.baseUrl() + "/o/oauth2/v2/auth",
             wireMockServer.baseUrl() + "/token",
-            wireMockServer.baseUrl() + "/",
-            "https://www.googleapis.com/auth/calendar.readonly",
+            List.of(
+                "https://www.googleapis.com/auth/calendar.readonly",
+                "https://www.googleapis.com/auth/gmail.readonly"),
             tokenStoreDirectory.toString(),
-            "http://127.0.0.1:8080/calendar/google/oauth2callback");
+            "http://127.0.0.1:8080/google/oauth2callback");
     service = new GoogleOAuthService(GoogleOAuthConfig.buildFlow(properties), properties);
   }
 
@@ -51,11 +53,12 @@ class GoogleOAuthServiceTest {
   }
 
   @Test
-  void buildsAnAuthorizationUrlContainingTheClientIdAndScope() {
+  void buildsAnAuthorizationUrlContainingTheClientIdAndScopes() {
     String url = service.buildAuthorizationUrl();
 
     assertThat(url).contains("client_id=test-client-id");
     assertThat(url).contains("calendar.readonly");
+    assertThat(url).contains("gmail.readonly");
     assertThat(url).startsWith(wireMockServer.baseUrl() + "/o/oauth2/v2/auth");
   }
 
