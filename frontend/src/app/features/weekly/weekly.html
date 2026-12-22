@@ -1,0 +1,53 @@
+<h2>Weekly Review</h2>
+
+@if (review(); as r) {
+  <section>
+    <h3>Main focus for the week</h3>
+    <textarea
+      [value]="mainFocusInput()"
+      (input)="setMainFocusInput($any($event.target).value)"
+    ></textarea>
+    <button type="button" (click)="saveMainFocus()">Save</button>
+  </section>
+
+  <section>
+    <h3>Gym days this week</h3>
+    <ul>
+      @for (day of gymDays(); track day.date) {
+        <li>
+          {{ day.label }}
+          @if (day.trained) {
+            <span>✅</span>
+          } @else {
+            <span>—</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h3>Reading</h3>
+    <textarea
+      [value]="readingInput()"
+      (input)="setReadingInput($any($event.target).value)"
+    ></textarea>
+    <button type="button" (click)="saveReading()">Save</button>
+  </section>
+
+  <section>
+    <h3>Wins</h3>
+    <ul>
+      @for (win of r.wins; track win) {
+        <li>{{ win }}</li>
+      }
+    </ul>
+    <label>
+      New win
+      <input type="text" [value]="newWin()" (input)="setNewWin($any($event.target).value)" />
+    </label>
+    <button type="button" (click)="addWin()">Add</button>
+  </section>
+} @else {
+  <p>Loading…</p>
+}

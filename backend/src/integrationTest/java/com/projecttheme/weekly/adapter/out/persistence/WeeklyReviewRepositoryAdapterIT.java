@@ -1,0 +1,91 @@
+package com.projecttheme.weekly.adapter.out.persistence;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@Testcontainers
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import({WeeklyReviewRepositoryAdapter.class, WeeklyReviewRepositoryAdapterIT.ClockTestConfig.class})
+class WeeklyReviewRepositoryAdapterIT {
+
+  @Container
+  static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:19-alpine");
+
+  @DynamicPropertySource
+  static void registerPostgresProperties(DynamicPropertyRegistry registry) {
+    registry.add("spring.datasource.url", postgres::getJdbcUrl);
+    registry.add("spring.datasource.username", postgres::getUsername);
+    registry.add("spring.datasource.password", postgres::getPassword);
+  }
+
+  @Autowired private WeeklyReviewRepositoryAdapter adapter;
+
+  private static final LocalDate WEEK_START = LocalDate.of(2026, 12, 21);
+
+  @Test
+  void savesAndFindsTheMainFocusForAWeek() {
+    adapter.saveMainFocus(WEEK_START, "Ship the weekly review");
+
+    assertThat(adapter.findMainFocus(WEEK_START)).contains("Ship the weekly review");
+  }
+
+  @Test
+  void findMainFocusIsEmptyWhenNothingSavedYet() {
+    assertThat(adapter.findMainFocus(WEEK_START)).isEmpty();
+  }
+
+  @Test
+  void savesAndFindsTheReadingNotesForAWeek() {
+    adapter.saveReading(WEEK_START, "Atomic Habits, ch. 3");
+
+    assertThat(adapter.findReading(WEEK_START)).contains("Atomic Habits, ch. 3");
+  }
+
+  @Test
+  void mainFocusAndReadingCanBeSavedIndependently() {
+    adapter.saveMainFocus(WEEK_START, "Ship the weekly review");
+    adapter.saveReading(WEEK_START, "Atomic Habits, ch. 3");
+
+    assertThat(adapter.findMainFocus(WEEK_START)).contains("Ship the weekly review");
+    assertThat(adapter.findReading(WEEK_START)).contains("Atomic Habits, ch. 3");
+  }
+
+  @Test
+  void addsAndFindsWinsInInsertionOrder() {
+    adapter.addWin(WEEK_START, "Hit every workout");
+    adapter.addWin(WEEK_START, "Finished the weekly review feature");
+
+    assertThat(adapter.findWins(WEEK_START))
+        .containsExactly("Hit every workout", "Finished the weekly review feature");
+  }
+
+  @Test
+  void findWinsIsEmptyWhenNoneAddedYet() {
+    assertThat(adapter.findWins(WEEK_START)).isEmpty();
+  }
+
+  @TestConfiguration
+  static class ClockTestConfig {
+    @Bean
+    Clock clock() {
+      return Clock.fixed(Instant.parse("2026-12-22T12:00:00Z"), ZoneId.of("America/Chicago"));
+    }
+  }
+}
