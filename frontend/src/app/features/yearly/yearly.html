@@ -1,0 +1,118 @@
+<h2>Yearly vision board</h2>
+
+@if (board(); as b) {
+  <h3>{{ b.year }}</h3>
+
+  <section>
+    <h4>What is my life vision for the year?</h4>
+    <textarea
+      rows="4"
+      [value]="lifeVisionInput()"
+      (input)="lifeVisionInput.set($any($event.target).value)"
+    ></textarea>
+    <button type="button" (click)="saveLifeVision()">Save</button>
+  </section>
+
+  <section>
+    <h4>List of yearly goals</h4>
+    <textarea
+      rows="4"
+      [value]="yearlyGoalsInput()"
+      (input)="yearlyGoalsInput.set($any($event.target).value)"
+    ></textarea>
+    <button type="button" (click)="saveYearlyGoals()">Save</button>
+  </section>
+
+  <section>
+    <h4>What do I need to focus on?</h4>
+    <textarea
+      rows="4"
+      [value]="focusNeededInput()"
+      (input)="focusNeededInput.set($any($event.target).value)"
+    ></textarea>
+    <button type="button" (click)="saveFocusNeeded()">Save</button>
+  </section>
+
+  <section>
+    <h4>What do I need to change?</h4>
+    <textarea
+      rows="4"
+      [value]="changesNeededInput()"
+      (input)="changesNeededInput.set($any($event.target).value)"
+    ></textarea>
+    <button type="button" (click)="saveChangesNeeded()">Save</button>
+  </section>
+
+  <section>
+    <h4>Reading</h4>
+    <textarea
+      rows="4"
+      [value]="readingInput()"
+      (input)="readingInput.set($any($event.target).value)"
+    ></textarea>
+    <button type="button" (click)="saveReading()">Save</button>
+  </section>
+
+  <section>
+    <h4>Wins</h4>
+    @if (b.wins && b.wins.length > 0) {
+      <ul>
+        @for (win of b.wins; track win) {
+          <li>{{ win }}</li>
+        }
+      </ul>
+    } @else {
+      <p>No wins logged yet.</p>
+    }
+    <form (submit)="$event.preventDefault(); addWin()">
+      <label>
+        Add a win
+        <input
+          type="text"
+          [value]="newWinInput()"
+          (input)="newWinInput.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit">Add win</button>
+    </form>
+  </section>
+
+  <section>
+    <h4>Focus buckets</h4>
+    @if (b.focusBuckets && b.focusBuckets.length > 0) {
+      <ul>
+        @for (bucket of b.focusBuckets; track bucket.id) {
+          <li>
+            <strong>{{ bucket.title }}</strong>
+            @if (bucket.information) {
+              <p>{{ bucket.information }}</p>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>No focus buckets yet.</p>
+    }
+    <form (submit)="$event.preventDefault(); addFocusBucket()">
+      <label>
+        Title
+        <input
+          type="text"
+          [value]="newFocusBucketTitle()"
+          (input)="newFocusBucketTitle.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Information
+        <textarea
+          rows="2"
+          [value]="newFocusBucketInformation()"
+          (input)="newFocusBucketInformation.set($any($event.target).value)"
+        ></textarea>
+      </label>
+      <button type="submit">Add focus</button>
+    </form>
+  </section>
+} @else {
+  <p>Loading…</p>
+}
