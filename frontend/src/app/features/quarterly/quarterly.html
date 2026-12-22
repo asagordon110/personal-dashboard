@@ -1,0 +1,36 @@
+<h2>Quarterly review</h2>
+
+@if (review(); as review) {
+  <p>Q{{ review.quarter }} {{ review.year }}</p>
+
+  <section>
+    <h3>Reading</h3>
+    <textarea
+      [value]="readingInput()"
+      (input)="setReadingInput($any($event.target).value)"
+      rows="4"
+    ></textarea>
+    <button type="button" (click)="saveReading()">Save</button>
+  </section>
+
+  <section>
+    <h3>Wins</h3>
+    @if (review.wins && review.wins.length > 0) {
+      <ul>
+        @for (win of review.wins; track win) {
+          <li>{{ win }}</li>
+        }
+      </ul>
+    } @else {
+      <p>No wins logged yet.</p>
+    }
+
+    <label>
+      Add a win
+      <input type="text" [value]="newWin()" (input)="setNewWin($any($event.target).value)" />
+    </label>
+    <button type="button" (click)="addWin()">Add</button>
+  </section>
+} @else {
+  <p>Loading…</p>
+}
