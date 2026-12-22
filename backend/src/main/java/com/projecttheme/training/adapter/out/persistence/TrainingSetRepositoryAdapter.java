@@ -2,6 +2,7 @@ package com.projecttheme.training.adapter.out.persistence;
 
 import com.projecttheme.training.application.port.out.TrainingSetRepository;
 import com.projecttheme.training.domain.TrainingSet;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
@@ -45,6 +46,18 @@ public class TrainingSetRepositoryAdapter implements TrainingSetRepository {
         .stream()
         .map(TrainingSetRepositoryAdapter::toDomain)
         .toList();
+  }
+
+  @Override
+  public List<TrainingSet> findBySessionDate(LocalDate date) {
+    return jpaRepository.findBySessionDate(date).stream()
+        .map(TrainingSetRepositoryAdapter::toDomain)
+        .toList();
+  }
+
+  @Override
+  public List<LocalDate> findDistinctSessionDatesBetween(LocalDate start, LocalDate end) {
+    return jpaRepository.findDistinctSessionDatesBetween(start, end);
   }
 
   private static TrainingSet toDomain(TrainingSetJpaEntity entity) {

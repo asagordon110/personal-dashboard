@@ -1,22 +1,70 @@
 <h2>Today</h2>
-<p>{{ date() ?? 'Loading…' }}</p>
 
-<section>
-  <h3>Events</h3>
-  <p>Nothing yet.</p>
-</section>
+@if (summary(); as s) {
+  <p>{{ s.date }}</p>
 
-<section>
-  <h3>Training</h3>
-  <p>Nothing yet.</p>
-</section>
+  <section>
+    <h3>Events</h3>
+    @for (status of disconnectedSources(); track status.provider) {
+      <p>
+        {{ status.provider }} isn't connected yet.
+        <a href="/api/calendar/google/authorize">Connect Google Calendar</a>
+      </p>
+    }
+    @if ((s.calendar?.events ?? []).length === 0) {
+      <p>No events.</p>
+    } @else {
+      <ul>
+        @for (event of s.calendar?.events; track event.id) {
+          <li>{{ event.start }} — {{ event.title }} ({{ event.source }})</li>
+        }
+      </ul>
+    }
+  </section>
 
-<section>
-  <h3>Nutrition</h3>
-  <p>Nothing yet.</p>
-</section>
+  <section>
+    <h3>Training</h3>
+    @if ((s.todaysTrainingSets ?? []).length === 0) {
+      <p>Nothing logged yet today.</p>
+    } @else {
+      <ul>
+        @for (set of s.todaysTrainingSets; track set.setNumber) {
+          <li>
+            {{ set.exerciseName }} — set {{ set.setNumber }}: {{ set.weightLb }} lb x {{ set.reps }}
+          </li>
+        }
+      </ul>
+    }
+  </section>
 
-<section>
-  <h3>Goals</h3>
-  <p>Nothing yet.</p>
-</section>
+  <section>
+    <h3>Nutrition</h3>
+    @if (s.nutritionTargets; as t) {
+      <ul>
+        <li>{{ t.kcal }} kcal</li>
+        <li>{{ t.proteinG }} g protein</li>
+        <li>{{ t.carbsG }} g carbs</li>
+        <li>{{ t.fatG }} g fat</li>
+      </ul>
+    }
+  </section>
+
+  <section>
+    <h3>Goals</h3>
+    @if ((s.goals ?? []).length === 0) {
+      <p>No goals yet.</p>
+    } @else {
+      <ul>
+        @for (goal of s.goals; track goal.id) {
+          <li>
+            {{ goal.title }} — Target: {{ goal.targetDate }}
+            <progress [value]="goal.progressPercent ?? 0" max="100"></progress>
+            <span>{{ goal.progressPercent ?? 0 }}%</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+} @else {
+  <p>Loading…</p>
+}

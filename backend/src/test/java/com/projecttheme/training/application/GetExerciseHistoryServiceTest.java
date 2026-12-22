@@ -76,5 +76,15 @@ class GetExerciseHistoryServiceTest {
     public List<TrainingSet> findMostRecentSessionSets(String exerciseName) {
       return mostRecentSession;
     }
+
+    @Override
+    public List<TrainingSet> findBySessionDate(LocalDate date) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public List<LocalDate> findDistinctSessionDatesBetween(LocalDate start, LocalDate end) {
+      throw new UnsupportedOperationException();
+    }
   }
 }

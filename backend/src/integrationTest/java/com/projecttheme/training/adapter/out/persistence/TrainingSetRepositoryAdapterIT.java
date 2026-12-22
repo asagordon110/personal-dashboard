@@ -64,4 +64,41 @@ class TrainingSetRepositoryAdapterIT {
 				.extracting(TrainingSet::exerciseName)
 				.containsExactly("Squat");
 	}
+
+	@Test
+	void findBySessionDateReturnsOnlySetsLoggedOnThatDate() {
+		adapter.save(aSet(LocalDate.of(2026, 12, 19), "Bench Press", 1, 130));
+		adapter.save(aSet(LocalDate.of(2026, 12, 20), "Squat", 1, 185));
+		adapter.save(aSet(LocalDate.of(2026, 12, 20), "Squat", 2, 185));
+
+		assertThat(adapter.findBySessionDate(LocalDate.of(2026, 12, 20)))
+				.extracting(TrainingSet::exerciseName)
+				.containsExactly("Squat", "Squat");
+	}
+
+	@Test
+	void findBySessionDateIsEmptyWhenNothingLoggedOnThatDate() {
+		assertThat(adapter.findBySessionDate(LocalDate.of(2026, 12, 20))).isEmpty();
+	}
+
+	@Test
+	void findDistinctSessionDatesBetweenReturnsSortedDistinctDatesInRange() {
+		adapter.save(aSet(LocalDate.of(2026, 12, 21), "Bench Press", 1, 130));
+		adapter.save(aSet(LocalDate.of(2026, 12, 23), "Squat", 1, 185));
+		adapter.save(aSet(LocalDate.of(2026, 12, 23), "Squat", 2, 185));
+		adapter.save(aSet(LocalDate.of(2026, 12, 28), "Deadlift", 1, 225));
+
+		assertThat(
+						adapter.findDistinctSessionDatesBetween(
+								LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 27)))
+				.containsExactly(LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 23));
+	}
+
+	@Test
+	void findDistinctSessionDatesBetweenIsEmptyWhenNothingLoggedInRange() {
+		assertThat(
+						adapter.findDistinctSessionDatesBetween(
+								LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 27)))
+				.isEmpty();
+	}
 }

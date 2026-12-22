@@ -14,4 +14,11 @@ interface TrainingSetJpaRepository extends JpaRepository<TrainingSetJpaEntity, L
       String exerciseName, LocalDate sessionDate);
 
   List<TrainingSetJpaEntity> findAllByOrderBySessionDateDescIdDesc(Pageable pageable);
+
+  List<TrainingSetJpaEntity> findBySessionDate(LocalDate sessionDate);
+
+  @org.springframework.data.jpa.repository.Query(
+      "select distinct t.sessionDate from TrainingSetJpaEntity t "
+          + "where t.sessionDate between :start and :end order by t.sessionDate")
+  List<LocalDate> findDistinctSessionDatesBetween(LocalDate start, LocalDate end);
 }
