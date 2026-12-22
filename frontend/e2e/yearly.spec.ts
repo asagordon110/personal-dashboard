@@ -5,7 +5,7 @@ test('shows the current year and allows saving panels, adding a win, and adding 
 }) => {
   await page.goto('/yearly');
 
-  await expect(page.getByText(/20\d\d/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: /20\d\d/ })).toBeVisible();
 
   await page.getByRole('textbox').first().fill('See the world');
   await page.getByRole('button', { name: 'Save' }).first().click();
