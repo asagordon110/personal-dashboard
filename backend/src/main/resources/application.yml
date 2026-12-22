@@ -34,3 +34,15 @@ management:
     # config/application-local.yml and hang/fail until that step configures it for real.
     mail:
       enabled: false
+
+projecttheme:
+  calendar:
+    google:
+      # client-id / client-secret come from config/application-local.yml (git-ignored); everything
+      # else here is non-secret and safe to default to the real Google endpoints.
+      authorization-server-url: "https://accounts.google.com/o/oauth2/v2/auth"
+      token-server-url: "https://oauth2.googleapis.com/token"
+      calendar-api-root-url: "https://www.googleapis.com/"
+      scope: "https://www.googleapis.com/auth/calendar.readonly"
+      token-store-directory: "../config/tokens/google"
+      redirect-uri: "http://127.0.0.1:8080/calendar/google/oauth2callback"

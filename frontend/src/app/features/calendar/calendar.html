@@ -1,0 +1,23 @@
+<h2>Calendar</h2>
+
+<nav>
+  <button type="button" (click)="setView('today')">Today</button>
+  <button type="button" (click)="setView('week')">This week</button>
+</nav>
+
+@for (status of disconnectedSources(); track status.provider) {
+  <p>
+    {{ status.provider }} isn't connected yet.
+    <a href="/api/calendar/google/authorize">Connect Google Calendar</a>
+  </p>
+}
+
+@if (events().length === 0) {
+  <p>No events.</p>
+} @else {
+  <ul>
+    @for (event of events(); track event.id) {
+      <li [class]="event.source">{{ event.start }} — {{ event.title }} ({{ event.source }})</li>
+    }
+  </ul>
+}
