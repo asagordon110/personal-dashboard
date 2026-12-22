@@ -1,0 +1,44 @@
+<h2>Habit Tracker</h2>
+
+<div>
+  <label>
+    New habit
+    <input
+      type="text"
+      [value]="newHabitName()"
+      (input)="setNewHabitName($any($event.target).value)"
+    />
+  </label>
+  <button type="button" (click)="addHabit()">Add habit</button>
+</div>
+
+@if (habits().length === 0) {
+  <p>No habits yet.</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Habit</th>
+        @for (date of weekDates; track date) {
+          <th>{{ date }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (habit of habits(); track habit.id) {
+        <tr>
+          <td>{{ habit.name }}</td>
+          @for (date of weekDates; track date) {
+            <td>
+              <input
+                type="checkbox"
+                [checked]="isChecked(habit, date)"
+                (change)="toggleDay(habit.id ?? 0, date)"
+              />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}
