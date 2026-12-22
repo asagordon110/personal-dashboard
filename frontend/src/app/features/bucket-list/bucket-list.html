@@ -1,0 +1,30 @@
+<h2>Bucket List</h2>
+
+@if (items().length === 0) {
+  <p>Loading…</p>
+} @else {
+  <ul>
+    @for (item of items(); track item.id) {
+      <li>
+        <label>
+          <input type="checkbox" [checked]="item.done" (change)="toggleItem(item.id ?? 0)" />
+          <span [style.text-decoration]="item.done ? 'line-through' : 'none'">
+            {{ item.description }}
+          </span>
+        </label>
+      </li>
+    }
+  </ul>
+}
+
+<div>
+  <label>
+    New item
+    <input
+      type="text"
+      [value]="newDescription()"
+      (input)="setNewDescription($any($event.target).value)"
+    />
+  </label>
+  <button type="button" (click)="addItem()">Add</button>
+</div>
