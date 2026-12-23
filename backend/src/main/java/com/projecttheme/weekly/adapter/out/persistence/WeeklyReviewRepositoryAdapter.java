@@ -1,51 +1,42 @@
 package com.projecttheme.weekly.adapter.out.persistence;
 
 import com.projecttheme.weekly.application.port.out.WeeklyReviewRepository;
+import com.projecttheme.weekly.domain.WeeklyNotePanel;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
 public class WeeklyReviewRepositoryAdapter implements WeeklyReviewRepository {
 
-  private final WeeklyReviewJpaRepository weeklyReviewJpaRepository;
+  private final WeeklyNoteEntryJpaRepository noteEntryJpaRepository;
   private final WeeklyWinJpaRepository weeklyWinJpaRepository;
   private final Clock clock;
 
   public WeeklyReviewRepositoryAdapter(
-      WeeklyReviewJpaRepository weeklyReviewJpaRepository,
+      WeeklyNoteEntryJpaRepository noteEntryJpaRepository,
       WeeklyWinJpaRepository weeklyWinJpaRepository,
       Clock clock) {
-    this.weeklyReviewJpaRepository = weeklyReviewJpaRepository;
+    this.noteEntryJpaRepository = noteEntryJpaRepository;
     this.weeklyWinJpaRepository = weeklyWinJpaRepository;
     this.clock = clock;
   }
 
   @Override
-  public Optional<String> findMainFocus(LocalDate weekStart) {
-    return weeklyReviewJpaRepository.findById(weekStart).map(WeeklyReviewJpaEntity::getMainFocus);
+  public List<String> findNoteEntries(LocalDate weekStart, WeeklyNotePanel panel) {
+    return noteEntryJpaRepository
+        .findByWeekStartAndPanelOrderByCreatedAtAsc(weekStart, panel)
+        .stream()
+        .map(WeeklyNoteEntryJpaEntity::getText)
+        .toList();
   }
 
   @Override
-  public void saveMainFocus(LocalDate weekStart, String mainFocus) {
-    WeeklyReviewJpaEntity entity = findOrCreate(weekStart);
-    entity.setMainFocus(mainFocus);
-    weeklyReviewJpaRepository.save(entity);
-  }
-
-  @Override
-  public Optional<String> findReading(LocalDate weekStart) {
-    return weeklyReviewJpaRepository.findById(weekStart).map(WeeklyReviewJpaEntity::getReading);
-  }
-
-  @Override
-  public void saveReading(LocalDate weekStart, String reading) {
-    WeeklyReviewJpaEntity entity = findOrCreate(weekStart);
-    entity.setReading(reading);
-    weeklyReviewJpaRepository.save(entity);
+  public void addNoteEntry(LocalDate weekStart, WeeklyNotePanel panel, String text) {
+    noteEntryJpaRepository.save(
+        new WeeklyNoteEntryJpaEntity(weekStart, panel, text, Instant.now(clock)));
   }
 
   @Override
@@ -58,11 +49,5 @@ public class WeeklyReviewRepositoryAdapter implements WeeklyReviewRepository {
   @Override
   public void addWin(LocalDate weekStart, String text) {
     weeklyWinJpaRepository.save(new WeeklyWinJpaEntity(weekStart, text, Instant.now(clock)));
-  }
-
-  private WeeklyReviewJpaEntity findOrCreate(LocalDate weekStart) {
-    return weeklyReviewJpaRepository
-        .findById(weekStart)
-        .orElseGet(() -> new WeeklyReviewJpaEntity(weekStart, null, null));
   }
 }

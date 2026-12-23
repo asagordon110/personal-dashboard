@@ -32,7 +32,8 @@ class TodayControllerTest {
     TrainingSet trainingSet =
         new TrainingSet(
             LocalDate.of(2026, 12, 20), "Bench Press", 1, 10, BigDecimal.valueOf(135), 8, 10);
-    Goal goal = new Goal(1, "Bench 225", LocalDate.of(2027, 6, 1), LinkedComponent.TRAINING, 40);
+    Goal goal =
+        new Goal(1, "Bench 225", LocalDate.of(2027, 6, 1), LinkedComponent.TRAINING, 40, false);
     given(getTodaySummary.getTodaySummary())
         .willReturn(
             new TodaySummary(

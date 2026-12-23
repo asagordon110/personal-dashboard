@@ -2,6 +2,7 @@ package com.projecttheme.weekly.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.projecttheme.weekly.domain.WeeklyNotePanel;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -40,31 +41,31 @@ class WeeklyReviewRepositoryAdapterIT {
   private static final LocalDate WEEK_START = LocalDate.of(2026, 12, 21);
 
   @Test
-  void savesAndFindsTheMainFocusForAWeek() {
-    adapter.saveMainFocus(WEEK_START, "Ship the weekly review");
+  void addsAndFindsFocusEntriesInInsertionOrder() {
+    adapter.addNoteEntry(WEEK_START, WeeklyNotePanel.FOCUS, "Ship the weekly review");
+    adapter.addNoteEntry(WEEK_START, WeeklyNotePanel.FOCUS, "Ship the quarterly review too");
 
-    assertThat(adapter.findMainFocus(WEEK_START)).contains("Ship the weekly review");
+    assertThat(adapter.findNoteEntries(WEEK_START, WeeklyNotePanel.FOCUS))
+        .containsExactly("Ship the weekly review", "Ship the quarterly review too");
   }
 
   @Test
-  void findMainFocusIsEmptyWhenNothingSavedYet() {
-    assertThat(adapter.findMainFocus(WEEK_START)).isEmpty();
+  void findNoteEntriesIsEmptyWhenNothingSavedYet() {
+    assertThat(adapter.findNoteEntries(WEEK_START, WeeklyNotePanel.FOCUS)).isEmpty();
   }
 
   @Test
-  void savesAndFindsTheReadingNotesForAWeek() {
-    adapter.saveReading(WEEK_START, "Atomic Habits, ch. 3");
+  void panelsAreKeptIndependentForTheSameWeek() {
+    adapter.addNoteEntry(WEEK_START, WeeklyNotePanel.FOCUS, "Ship the weekly review");
+    adapter.addNoteEntry(WEEK_START, WeeklyNotePanel.READING, "Atomic Habits, ch. 3");
+    adapter.addNoteEntry(WEEK_START, WeeklyNotePanel.TODO, "Finish the taxes");
 
-    assertThat(adapter.findReading(WEEK_START)).contains("Atomic Habits, ch. 3");
-  }
-
-  @Test
-  void mainFocusAndReadingCanBeSavedIndependently() {
-    adapter.saveMainFocus(WEEK_START, "Ship the weekly review");
-    adapter.saveReading(WEEK_START, "Atomic Habits, ch. 3");
-
-    assertThat(adapter.findMainFocus(WEEK_START)).contains("Ship the weekly review");
-    assertThat(adapter.findReading(WEEK_START)).contains("Atomic Habits, ch. 3");
+    assertThat(adapter.findNoteEntries(WEEK_START, WeeklyNotePanel.FOCUS))
+        .containsExactly("Ship the weekly review");
+    assertThat(adapter.findNoteEntries(WEEK_START, WeeklyNotePanel.READING))
+        .containsExactly("Atomic Habits, ch. 3");
+    assertThat(adapter.findNoteEntries(WEEK_START, WeeklyNotePanel.TODO))
+        .containsExactly("Finish the taxes");
   }
 
   @Test

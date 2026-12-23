@@ -1,24 +1,11 @@
 package com.projecttheme.yearly.application.port.out;
 
+import com.projecttheme.yearly.domain.YearlyNotePanel;
+import java.util.List;
+
 public interface YearlyVisionBoardRepository {
 
-  String getLifeVision(int year);
+  List<String> findNoteEntries(int year, YearlyNotePanel panel);
 
-  void setLifeVision(int year, String text);
-
-  String getYearlyGoals(int year);
-
-  void setYearlyGoals(int year, String text);
-
-  String getFocusNeeded(int year);
-
-  void setFocusNeeded(int year, String text);
-
-  String getChangesNeeded(int year);
-
-  void setChangesNeeded(int year, String text);
-
-  String getReading(int year);
-
-  void setReading(int year, String text);
+  void addNoteEntry(int year, YearlyNotePanel panel, String text);
 }

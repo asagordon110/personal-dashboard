@@ -7,11 +7,11 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { AddWinRequest } from '../../models/add-win-request';
+import { YearlyTextRequest } from '../../models/yearly-text-request';
 import { YearlyVisionBoardResponse } from '../../models/yearly-vision-board-response';
 
 export interface AddYearlyWin$Params {
-  body: AddWinRequest;
+  body: YearlyTextRequest;
 }
 
 export function addYearlyWin(

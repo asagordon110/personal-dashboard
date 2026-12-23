@@ -6,6 +6,7 @@ import { TodaySummaryResponse } from '../../api/models/today-summary-response';
 
 @Component({
   selector: 'app-today',
+  styleUrl: './today.scss',
   templateUrl: './today.html',
 })
 export class Today {

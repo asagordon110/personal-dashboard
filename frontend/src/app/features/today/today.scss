@@ -1,0 +1,40 @@
+.today-hero {
+  display: block;
+  max-width: none;
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: 2rem 1.75rem;
+  margin-bottom: 1.5rem;
+  background: url('/images/ptheme-hero.jpg') center / cover;
+  box-shadow: var(--shadow-md);
+}
+
+.today-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(79, 70, 229, 0.85), rgba(14, 165, 233, 0.55));
+}
+
+.today-eyebrow,
+.today-date {
+  position: relative;
+  z-index: 1;
+  color: white;
+  margin: 0;
+}
+
+.today-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+  margin-bottom: 0.35rem;
+}
+
+.today-date {
+  font-size: 1.75rem;
+  font-weight: 700;
+}

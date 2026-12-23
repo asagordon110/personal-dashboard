@@ -47,6 +47,21 @@ describe('Habits', () => {
     expect(text).toContain('Read');
   });
 
+  it('shows the week range as Mon MM/DD - Sun MM/DD', async () => {
+    await TestBed.configureTestingModule({
+      imports: [Habits],
+      providers: [{ provide: Api, useValue: apiStub() }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Habits);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toMatch(/Mon \d{2}\/\d{2} - Sun \d{2}\/\d{2}/);
+  });
+
   it('adds a habit and reflects it in the list', async () => {
     await TestBed.configureTestingModule({
       imports: [Habits],

@@ -1,0 +1,47 @@
+.vision-banner {
+  position: relative;
+  height: 160px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.25rem 1.5rem;
+  background: url('/images/ptheme-vision.jpg') center / cover;
+  box-shadow: var(--shadow-md);
+}
+
+.vision-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 16, 25, 0.1) 0%, rgba(15, 16, 25, 0.75) 100%);
+}
+
+.vision-year {
+  position: relative;
+  z-index: 1;
+  color: white;
+  font-size: 2.25rem;
+  margin: 0;
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.year-goals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.year-goal-date {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}

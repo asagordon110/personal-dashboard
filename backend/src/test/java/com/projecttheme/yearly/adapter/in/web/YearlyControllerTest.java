@@ -3,14 +3,14 @@ package com.projecttheme.yearly.adapter.in.web;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.assertj.MockMvcTester.create;
 
+import com.projecttheme.yearly.application.port.in.AddChangesNeededEntry;
 import com.projecttheme.yearly.application.port.in.AddFocusBucket;
+import com.projecttheme.yearly.application.port.in.AddFocusNeededEntry;
+import com.projecttheme.yearly.application.port.in.AddLifeVisionEntry;
+import com.projecttheme.yearly.application.port.in.AddYearlyGoalEntry;
+import com.projecttheme.yearly.application.port.in.AddYearlyReadingEntry;
 import com.projecttheme.yearly.application.port.in.AddYearlyWin;
 import com.projecttheme.yearly.application.port.in.GetYearlyVisionBoard;
-import com.projecttheme.yearly.application.port.in.UpdateChangesNeeded;
-import com.projecttheme.yearly.application.port.in.UpdateFocusNeeded;
-import com.projecttheme.yearly.application.port.in.UpdateLifeVision;
-import com.projecttheme.yearly.application.port.in.UpdateYearlyGoals;
-import com.projecttheme.yearly.application.port.in.UpdateYearlyReading;
 import com.projecttheme.yearly.domain.FocusBucket;
 import com.projecttheme.yearly.domain.YearlyVisionBoard;
 import java.time.LocalDate;
@@ -29,26 +29,27 @@ class YearlyControllerTest {
   @Autowired private MockMvc mockMvc;
 
   @MockitoBean private GetYearlyVisionBoard getYearlyVisionBoard;
-  @MockitoBean private UpdateLifeVision updateLifeVision;
-  @MockitoBean private UpdateYearlyGoals updateYearlyGoals;
-  @MockitoBean private UpdateFocusNeeded updateFocusNeeded;
-  @MockitoBean private UpdateChangesNeeded updateChangesNeeded;
-  @MockitoBean private UpdateYearlyReading updateYearlyReading;
+  @MockitoBean private AddLifeVisionEntry addLifeVisionEntry;
+  @MockitoBean private AddYearlyGoalEntry addYearlyGoalEntry;
+  @MockitoBean private AddFocusNeededEntry addFocusNeededEntry;
+  @MockitoBean private AddChangesNeededEntry addChangesNeededEntry;
+  @MockitoBean private AddYearlyReadingEntry addYearlyReadingEntry;
   @MockitoBean private AddYearlyWin addYearlyWin;
   @MockitoBean private AddFocusBucket addFocusBucket;
 
   private static YearlyVisionBoard aBoard() {
     return new YearlyVisionBoard(
         2026,
-        "See the world",
-        "Run a marathon",
-        "Deep work blocks",
-        "Fewer late nights",
-        "Atomic Habits",
+        List.of("See the world"),
+        List.of("Run a marathon"),
+        List.of("Deep work blocks"),
+        List.of("Fewer late nights"),
+        List.of("Atomic Habits"),
         List.of("Shipped the dashboard"),
         List.of(
             new FocusBucket(
-                1, 2026, "Health", "Lift three times a week", LocalDate.of(2026, 1, 1))));
+                1, 2026, "Health", "Lift three times a week", LocalDate.of(2026, 1, 1))),
+        List.of());
   }
 
   @Test
@@ -61,17 +62,17 @@ class YearlyControllerTest {
         .assertThat()
         .hasStatusOk()
         .bodyJson()
-        .extractingPath("$.lifeVision")
+        .extractingPath("$.lifeVisionEntries[0]")
         .isEqualTo("See the world");
   }
 
   @Test
-  void updatesLifeVision() {
-    given(updateLifeVision.updateLifeVision("New vision")).willReturn(aBoard());
+  void addsALifeVisionEntry() {
+    given(addLifeVisionEntry.addLifeVisionEntry("New vision")).willReturn(aBoard());
 
     create(mockMvc)
-        .patch()
-        .uri("/yearly/life-vision")
+        .post()
+        .uri("/yearly/life-vision-entries")
         .contentType(MediaType.APPLICATION_JSON)
         .content("{\"text\":\"New vision\"}")
         .assertThat()
@@ -79,12 +80,12 @@ class YearlyControllerTest {
   }
 
   @Test
-  void updatesYearlyGoals() {
-    given(updateYearlyGoals.updateYearlyGoals("New goals")).willReturn(aBoard());
+  void addsAYearlyGoalEntry() {
+    given(addYearlyGoalEntry.addYearlyGoalEntry("New goals")).willReturn(aBoard());
 
     create(mockMvc)
-        .patch()
-        .uri("/yearly/yearly-goals")
+        .post()
+        .uri("/yearly/yearly-goal-entries")
         .contentType(MediaType.APPLICATION_JSON)
         .content("{\"text\":\"New goals\"}")
         .assertThat()
@@ -92,12 +93,12 @@ class YearlyControllerTest {
   }
 
   @Test
-  void updatesFocusNeeded() {
-    given(updateFocusNeeded.updateFocusNeeded("New focus")).willReturn(aBoard());
+  void addsAFocusNeededEntry() {
+    given(addFocusNeededEntry.addFocusNeededEntry("New focus")).willReturn(aBoard());
 
     create(mockMvc)
-        .patch()
-        .uri("/yearly/focus-needed")
+        .post()
+        .uri("/yearly/focus-needed-entries")
         .contentType(MediaType.APPLICATION_JSON)
         .content("{\"text\":\"New focus\"}")
         .assertThat()
@@ -105,12 +106,12 @@ class YearlyControllerTest {
   }
 
   @Test
-  void updatesChangesNeeded() {
-    given(updateChangesNeeded.updateChangesNeeded("New changes")).willReturn(aBoard());
+  void addsAChangesNeededEntry() {
+    given(addChangesNeededEntry.addChangesNeededEntry("New changes")).willReturn(aBoard());
 
     create(mockMvc)
-        .patch()
-        .uri("/yearly/changes-needed")
+        .post()
+        .uri("/yearly/changes-needed-entries")
         .contentType(MediaType.APPLICATION_JSON)
         .content("{\"text\":\"New changes\"}")
         .assertThat()
@@ -118,12 +119,12 @@ class YearlyControllerTest {
   }
 
   @Test
-  void updatesReading() {
-    given(updateYearlyReading.updateYearlyReading("New book")).willReturn(aBoard());
+  void addsAReadingEntry() {
+    given(addYearlyReadingEntry.addYearlyReadingEntry("New book")).willReturn(aBoard());
 
     create(mockMvc)
-        .patch()
-        .uri("/yearly/reading")
+        .post()
+        .uri("/yearly/reading-entries")
         .contentType(MediaType.APPLICATION_JSON)
         .content("{\"text\":\"New book\"}")
         .assertThat()
@@ -131,10 +132,10 @@ class YearlyControllerTest {
   }
 
   @Test
-  void rejectsAMissingTextFieldWhenUpdatingAPanel() {
+  void rejectsAMissingTextFieldWhenAddingAnEntry() {
     create(mockMvc)
-        .patch()
-        .uri("/yearly/life-vision")
+        .post()
+        .uri("/yearly/life-vision-entries")
         .contentType(MediaType.APPLICATION_JSON)
         .content("{}")
         .assertThat()

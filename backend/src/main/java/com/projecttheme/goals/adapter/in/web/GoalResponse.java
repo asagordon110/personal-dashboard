@@ -9,10 +9,16 @@ public record GoalResponse(
     String title,
     LocalDate targetDate,
     LinkedComponent linkedComponent,
-    int progressPercent) {
+    int progressPercent,
+    boolean completed) {
 
   public static GoalResponse from(Goal goal) {
     return new GoalResponse(
-        goal.id(), goal.title(), goal.targetDate(), goal.linkedComponent(), goal.progressPercent());
+        goal.id(),
+        goal.title(),
+        goal.targetDate(),
+        goal.linkedComponent(),
+        goal.progressPercent(),
+        goal.completed());
   }
 }

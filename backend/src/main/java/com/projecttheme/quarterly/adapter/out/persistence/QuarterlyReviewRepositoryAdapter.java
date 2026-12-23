@@ -1,40 +1,37 @@
 package com.projecttheme.quarterly.adapter.out.persistence;
 
 import com.projecttheme.quarterly.application.port.out.QuarterlyReviewRepository;
+import com.projecttheme.quarterly.domain.QuarterlyNotePanel;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
 public class QuarterlyReviewRepositoryAdapter implements QuarterlyReviewRepository {
 
-  private final QuarterlyReviewJpaRepository reviewJpaRepository;
+  private final QuarterlyNoteEntryJpaRepository noteEntryJpaRepository;
   private final QuarterlyWinJpaRepository winJpaRepository;
 
   public QuarterlyReviewRepositoryAdapter(
-      QuarterlyReviewJpaRepository reviewJpaRepository,
+      QuarterlyNoteEntryJpaRepository noteEntryJpaRepository,
       QuarterlyWinJpaRepository winJpaRepository) {
-    this.reviewJpaRepository = reviewJpaRepository;
+    this.noteEntryJpaRepository = noteEntryJpaRepository;
     this.winJpaRepository = winJpaRepository;
   }
 
   @Override
-  public Optional<String> findReading(int year, int quarter) {
-    return reviewJpaRepository
-        .findById(periodKey(year, quarter))
-        .map(QuarterlyReviewJpaEntity::getReading);
+  public List<String> findNoteEntries(int year, int quarter, QuarterlyNotePanel panel) {
+    return noteEntryJpaRepository
+        .findByPeriodKeyAndPanelOrderByCreatedAt(periodKey(year, quarter), panel)
+        .stream()
+        .map(QuarterlyNoteEntryJpaEntity::getText)
+        .toList();
   }
 
   @Override
-  public void saveReading(int year, int quarter, String text) {
-    String key = periodKey(year, quarter);
-    QuarterlyReviewJpaEntity entity =
-        reviewJpaRepository
-            .findById(key)
-            .orElseGet(() -> new QuarterlyReviewJpaEntity(key, year, quarter, null));
-    entity.setReading(text);
-    reviewJpaRepository.save(entity);
+  public void addNoteEntry(int year, int quarter, QuarterlyNotePanel panel, String text) {
+    noteEntryJpaRepository.save(
+        new QuarterlyNoteEntryJpaEntity(periodKey(year, quarter), panel, text, Instant.now()));
   }
 
   @Override

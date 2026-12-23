@@ -43,7 +43,13 @@ class BriefRendererTest {
             List.of(new TrainingSet(TODAY, "Bench Press", 1, 8, new BigDecimal("135"), 6, 10)),
             new NutritionTargets(3000, 180, 428, 63),
             List.of(
-                new Goal(1L, "Save $10k", LocalDate.of(2027, 12, 31), LinkedComponent.MONEY, 40)));
+                new Goal(
+                    1L,
+                    "Save $10k",
+                    LocalDate.of(2027, 12, 31),
+                    LinkedComponent.MONEY,
+                    40,
+                    false)));
     List<NotableEmail> notableEmails = List.of(new NotableEmail("boss@work.com", "Project update"));
 
     String body = BriefRenderer.renderBody(summary, notableEmails);

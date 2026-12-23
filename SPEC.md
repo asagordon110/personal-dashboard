@@ -87,6 +87,9 @@ Each component is delivered as a slice: Flyway migration, domain logic, REST end
   - Build weight from 180 to 195 lb, build muscle and endurance, and get into boxing or MMA
   - Read books, find new hobbies, buy affordable winter clothes, and plan a trip
 - Each goal can link to a training, nutrition, or money component.
+- The owner can add a new goal (title + target date, optional linked component) from the Goals page.
+- The owner can mark a goal complete; completed goals are crossed out then dropped from view.
+- A goal also appears on the Weekly, Quarterly, and Yearly review pages, but only while its target date falls within that page's current period (this week / this quarter / this year) — goals are not duplicated across every page regardless of date.
 
 ### 4.7 Money widget
 
@@ -102,25 +105,28 @@ Each component is delivered as a slice: Flyway migration, domain logic, REST end
 
 ### 4.9 Habit tracker
 
-- A separate page: a list of habits, each with a 7-day (Mon–Sun) grid of checkboxes for the current week.
+- A separate page: a list of habits, each with a 7-day (Mon–Sun) grid of checkboxes for the current week. The grid's header shows the week's date range as `Mon MM/DD - Sun MM/DD`.
 - Checking a box toggles that habit done for that day. Every week's grid is persisted (stored as check-in rows, not overwritten), so history is never lost, even though the page itself only shows the current week for v1.
 - Add a habit by name. No per-habit editing/archiving for v1.
 
 ### 4.10 Weekly review
 
-- One page per the current week (Monday–Sunday, computed from the owner's timezone): a main-focus free-text field, a read-only strip of the week's training days, a free-text reading-notes field, and a list of wins.
+- One page per the current week (Monday–Sunday, computed from the owner's timezone): a main-focus panel, a read-only strip of the week's training days, a reading-notes panel, a to-do panel ("what needs to be done this week"), this week's goals (section 4.6), and a list of wins.
+- The main-focus, reading-notes, and to-do panels are **append-only note panels**, not single overwritable fields: each submitted answer is added as its own bullet under the input, so the running history of what was typed is never lost. Each of these free-text Q&A panels also has an editable title/question (stored per-browser, not synced server-side, since it's a cosmetic label rather than domain data).
 - The training-day strip is **derived from the Training log, not a manual toggle**: a day shows as trained because a set was logged that day on the Training page. This keeps one source of truth for "did I train" instead of a second, driftable one.
 - Wins are add-only for v1 (no edit/delete).
 
 ### 4.11 Quarterly review
 
-- Same shape as the weekly review's reading-notes and wins list, scoped to the current calendar quarter instead of the week. No main-focus field or training strip.
+- One page per the current calendar quarter: a reading-notes panel, a new "what to improve" panel, this quarter's goals (section 4.6), and a list of wins — same append-only, editable-title note panel behavior as the weekly review (section 4.10).
+- A bar chart of the training log for the quarter: one bar per week of the quarter, height is the number of days trained that week (replacing the old gym calendar view).
 
 ### 4.12 Yearly vision board
 
-- Four open-ended panels for the current year: life vision, yearly goals, what to focus on, what to change. All free text, independent of the structured Goals feature (section 4.6) — this is a separate, less-structured yearly reflection, not a duplicate goal tracker.
+- Four open-ended panels for the current year: life vision, yearly goals, what to focus on, what to change, plus a reading-notes panel. All free text, independent of the structured Goals feature (section 4.6) — this is a separate, less-structured yearly reflection, not a duplicate goal tracker. Same append-only, editable-title note panel behavior as the weekly/quarterly reviews (section 4.10).
+- This year's goals (section 4.6) are shown alongside the panels.
 - Below the panels: a user-managed list of "focus buckets" (title + free-text body), added over the year. Add-only for v1.
-- Also includes the same reading-notes field and wins list as the weekly/quarterly reviews.
+- Also includes the same wins list as the weekly/quarterly reviews.
 
 ## 5. Platform and technology
 

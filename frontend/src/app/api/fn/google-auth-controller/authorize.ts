@@ -27,4 +27,4 @@ export function authorize(
   );
 }
 
-authorize.PATH = '/calendar/google/authorize';
+authorize.PATH = '/google/authorize';

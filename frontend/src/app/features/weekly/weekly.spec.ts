@@ -1,18 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { Api } from '../../api/api';
-import { getWeeklyReview } from '../../api/fn/weekly-review-controller/get-weekly-review';
-import { updateWeeklyMainFocus } from '../../api/fn/weekly-review-controller/update-weekly-main-focus';
-import { updateWeeklyReading } from '../../api/fn/weekly-review-controller/update-weekly-reading';
+import { addFocusEntry } from '../../api/fn/weekly-review-controller/add-focus-entry';
+import { addReadingEntry } from '../../api/fn/weekly-review-controller/add-reading-entry';
+import { addTodoEntry } from '../../api/fn/weekly-review-controller/add-todo-entry';
 import { addWeeklyWin } from '../../api/fn/weekly-review-controller/add-weekly-win';
+import { getWeeklyReview } from '../../api/fn/weekly-review-controller/get-weekly-review';
 import { Weekly } from './weekly';
 
 describe('Weekly', () => {
   const seededReview = {
     weekStart: '2026-12-21',
-    mainFocus: 'Ship the weekly review',
-    reading: 'Atomic Habits, ch. 3',
+    focusEntries: ['Ship the weekly review'],
+    todoEntries: ['Finish the taxes'],
+    readingEntries: ['Atomic Habits, ch. 3'],
     wins: ['Hit every workout'],
     gymDays: ['2026-12-21', '2026-12-23'],
+    goals: [{ id: 1, title: 'Read 12 books', targetDate: '2026-12-25', progressPercent: 0 }],
   };
 
   function apiStub() {
@@ -21,11 +24,23 @@ describe('Weekly', () => {
         if (fn === getWeeklyReview) {
           return Promise.resolve(seededReview);
         }
-        if (fn === updateWeeklyMainFocus) {
-          return Promise.resolve({ ...seededReview, mainFocus: params.body?.text });
+        if (fn === addFocusEntry) {
+          return Promise.resolve({
+            ...seededReview,
+            focusEntries: [...seededReview.focusEntries, params.body?.text ?? ''],
+          });
         }
-        if (fn === updateWeeklyReading) {
-          return Promise.resolve({ ...seededReview, reading: params.body?.text });
+        if (fn === addTodoEntry) {
+          return Promise.resolve({
+            ...seededReview,
+            todoEntries: [...seededReview.todoEntries, params.body?.text ?? ''],
+          });
+        }
+        if (fn === addReadingEntry) {
+          return Promise.resolve({
+            ...seededReview,
+            readingEntries: [...seededReview.readingEntries, params.body?.text ?? ''],
+          });
         }
         if (fn === addWeeklyWin) {
           return Promise.resolve({
@@ -38,7 +53,7 @@ describe('Weekly', () => {
     };
   }
 
-  it('renders the main focus, gym days, reading, and wins', async () => {
+  it('renders the note panels, gym days, goals, and wins', async () => {
     await TestBed.configureTestingModule({
       imports: [Weekly],
       providers: [{ provide: Api, useValue: apiStub() }],
@@ -49,16 +64,16 @@ describe('Weekly', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const element = fixture.nativeElement as HTMLElement;
-    const textareas = element.querySelectorAll('textarea');
-    expect((textareas[0] as HTMLTextAreaElement).value).toBe('Ship the weekly review');
-    expect((textareas[1] as HTMLTextAreaElement).value).toBe('Atomic Habits, ch. 3');
-    const text = element.textContent ?? '';
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Ship the weekly review');
+    expect(text).toContain('Finish the taxes');
+    expect(text).toContain('Atomic Habits, ch. 3');
     expect(text).toContain('Hit every workout');
+    expect(text).toContain('Read 12 books');
     expect(text).toContain('Mon');
   });
 
-  it('saves a new main focus', async () => {
+  it('adds a focus entry via the note panel', async () => {
     await TestBed.configureTestingModule({
       imports: [Weekly],
       providers: [{ provide: Api, useValue: apiStub() }],
@@ -70,15 +85,12 @@ describe('Weekly', () => {
     fixture.detectChanges();
 
     const component = fixture.componentInstance;
-    component.setMainFocusInput('New focus');
-    component.saveMainFocus();
+    component.addFocusEntry('New focus entry');
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const textarea = (fixture.nativeElement as HTMLElement).querySelector(
-      'textarea',
-    ) as HTMLTextAreaElement;
-    expect(textarea.value).toBe('New focus');
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('New focus entry');
   });
 
   it('adds a win and renders it', async () => {

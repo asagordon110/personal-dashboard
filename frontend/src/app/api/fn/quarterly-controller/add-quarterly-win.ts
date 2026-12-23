@@ -7,11 +7,11 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { AddQuarterlyWinRequest } from '../../models/add-quarterly-win-request';
 import { QuarterlyReviewResponse } from '../../models/quarterly-review-response';
+import { QuarterlyTextRequest } from '../../models/quarterly-text-request';
 
 export interface AddQuarterlyWin$Params {
-  body: AddQuarterlyWinRequest;
+  body: QuarterlyTextRequest;
 }
 
 export function addQuarterlyWin(

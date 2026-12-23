@@ -1,13 +1,13 @@
 package com.projecttheme.quarterly.application.port.out;
 
+import com.projecttheme.quarterly.domain.QuarterlyNotePanel;
 import java.util.List;
-import java.util.Optional;
 
 public interface QuarterlyReviewRepository {
 
-  Optional<String> findReading(int year, int quarter);
+  List<String> findNoteEntries(int year, int quarter, QuarterlyNotePanel panel);
 
-  void saveReading(int year, int quarter, String text);
+  void addNoteEntry(int year, int quarter, QuarterlyNotePanel panel, String text);
 
   List<String> findWins(int year, int quarter);
 

@@ -32,7 +32,18 @@ class GoalJpaEntity {
   @Column(name = "progress_percent", nullable = false)
   private int progressPercent;
 
+  @Column(nullable = false)
+  private boolean completed;
+
   protected GoalJpaEntity() {}
+
+  GoalJpaEntity(String title, LocalDate targetDate, LinkedComponent linkedComponent) {
+    this.title = title;
+    this.targetDate = targetDate;
+    this.linkedComponent = linkedComponent;
+    this.progressPercent = 0;
+    this.completed = false;
+  }
 
   Long getId() {
     return id;
@@ -56,5 +67,13 @@ class GoalJpaEntity {
 
   void setProgressPercent(int progressPercent) {
     this.progressPercent = progressPercent;
+  }
+
+  boolean isCompleted() {
+    return completed;
+  }
+
+  void setCompleted(boolean completed) {
+    this.completed = completed;
   }
 }

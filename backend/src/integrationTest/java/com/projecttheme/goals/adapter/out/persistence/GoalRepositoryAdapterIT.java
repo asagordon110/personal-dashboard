@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.projecttheme.goals.domain.Goal;
 import com.projecttheme.goals.domain.LinkedComponent;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -64,5 +65,36 @@ class GoalRepositoryAdapterIT {
 
 		assertThat(adapter.findById(goalId)).hasValueSatisfying(
 				goal -> assertThat(goal.progressPercent()).isEqualTo(40));
+	}
+
+	@Test
+	void createPersistsANewIncompleteGoal() {
+		Goal created = adapter.create("Learn Spanish", LocalDate.of(2026, 12, 31), null);
+
+		assertThat(created.id()).isPositive();
+		assertThat(created.completed()).isFalse();
+		assertThat(adapter.findById(created.id())).hasValueSatisfying(
+				goal -> assertThat(goal.title()).isEqualTo("Learn Spanish"));
+	}
+
+	@Test
+	void completeMarksTheGoalComplete() {
+		Goal created = adapter.create("Learn Spanish", LocalDate.of(2026, 12, 31), null);
+
+		adapter.complete(created.id());
+
+		assertThat(adapter.findById(created.id())).hasValueSatisfying(
+				goal -> assertThat(goal.completed()).isTrue());
+	}
+
+	@Test
+	void findByTargetDateBetweenReturnsOnlyGoalsInRange() {
+		Goal inRange = adapter.create("In range", LocalDate.of(2026, 12, 25), null);
+		adapter.create("Out of range", LocalDate.of(2027, 1, 15), null);
+
+		assertThat(adapter.findByTargetDateBetween(
+						LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 27)))
+				.extracting(Goal::id)
+				.contains(inRange.id());
 	}
 }

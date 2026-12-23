@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Api } from '../../api/api';
+import { complete } from '../../api/fn/goals-controller/complete';
+import { create } from '../../api/fn/goals-controller/create';
 import { list } from '../../api/fn/goals-controller/list';
 import { updateProgress } from '../../api/fn/goals-controller/update-progress';
 import { Goals } from './goals';
@@ -23,7 +25,13 @@ describe('Goals', () => {
 
   function apiStub() {
     return {
-      invoke: (fn: { PATH?: string }, params: { body?: { progressPercent: number } }) => {
+      invoke: (
+        fn: { PATH?: string },
+        params: {
+          body?: { progressPercent?: number; title?: string; targetDate?: string };
+          id?: number;
+        },
+      ) => {
         if (fn === list) {
           return Promise.resolve(seededGoals);
         }
@@ -32,6 +40,17 @@ describe('Goals', () => {
             ...seededGoals[0],
             progressPercent: params.body?.progressPercent,
           });
+        }
+        if (fn === create) {
+          return Promise.resolve({
+            id: 99,
+            title: params.body?.title,
+            targetDate: params.body?.targetDate,
+            progressPercent: 0,
+          });
+        }
+        if (fn === complete) {
+          return Promise.resolve({ ...seededGoals[0], completed: true });
         }
         throw new Error('Unexpected API call in test stub');
       },
@@ -73,5 +92,53 @@ describe('Goals', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('40%');
+  });
+
+  it('adds a goal and reflects it in the list', async () => {
+    await TestBed.configureTestingModule({
+      imports: [Goals],
+      providers: [{ provide: Api, useValue: apiStub() }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Goals);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.setNewGoalTitle('Read 12 books');
+    component.setNewGoalTargetDate('2027-06-01');
+    component.addGoal();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Read 12 books');
+  });
+
+  it('completes a goal and removes it from the page', async () => {
+    await TestBed.configureTestingModule({
+      imports: [Goals],
+      providers: [{ provide: Api, useValue: apiStub() }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Goals);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.completeGoal(1);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    let text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Save toward $10k');
+
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    fixture.detectChanges();
+
+    text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).not.toContain('Save toward $10k');
   });
 });

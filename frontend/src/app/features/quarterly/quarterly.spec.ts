@@ -1,16 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { Api } from '../../api/api';
+import { addImprovementEntry } from '../../api/fn/quarterly-controller/add-improvement-entry';
 import { addQuarterlyWin } from '../../api/fn/quarterly-controller/add-quarterly-win';
+import { addReadingEntry1 } from '../../api/fn/quarterly-controller/add-reading-entry-1';
 import { getQuarterlyReview } from '../../api/fn/quarterly-controller/get-quarterly-review';
-import { updateQuarterlyReading } from '../../api/fn/quarterly-controller/update-quarterly-reading';
 import { Quarterly } from './quarterly';
 
 describe('Quarterly', () => {
   const seededReview = {
     year: 2026,
     quarter: 4,
-    reading: 'Reading Atomic Habits',
+    readingEntries: ['Reading Atomic Habits'],
+    improvementEntries: ['Sleep earlier'],
     wins: ['Shipped the dashboard'],
+    goals: [{ id: 1, title: 'Read 12 books', targetDate: '2026-11-01', progressPercent: 0 }],
+    weeklyTrainingCounts: [
+      { weekStart: '2026-10-05', daysTrained: 3 },
+      { weekStart: '2026-10-12', daysTrained: 5 },
+    ],
   };
 
   function apiStub() {
@@ -19,8 +26,17 @@ describe('Quarterly', () => {
         if (fn === getQuarterlyReview) {
           return Promise.resolve(seededReview);
         }
-        if (fn === updateQuarterlyReading) {
-          return Promise.resolve({ ...seededReview, reading: params.body?.text ?? '' });
+        if (fn === addReadingEntry1) {
+          return Promise.resolve({
+            ...seededReview,
+            readingEntries: [...seededReview.readingEntries, params.body?.text ?? ''],
+          });
+        }
+        if (fn === addImprovementEntry) {
+          return Promise.resolve({
+            ...seededReview,
+            improvementEntries: [...seededReview.improvementEntries, params.body?.text ?? ''],
+          });
         }
         if (fn === addQuarterlyWin) {
           return Promise.resolve({
@@ -33,7 +49,7 @@ describe('Quarterly', () => {
     };
   }
 
-  it('renders the current quarter, reading notes, and wins', async () => {
+  it('renders the current quarter, panels, goals, training chart, and wins', async () => {
     await TestBed.configureTestingModule({
       imports: [Quarterly],
       providers: [{ provide: Api, useValue: apiStub() }],
@@ -46,10 +62,16 @@ describe('Quarterly', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Q4 2026');
+    expect(text).toContain('Reading Atomic Habits');
+    expect(text).toContain('Sleep earlier');
     expect(text).toContain('Shipped the dashboard');
+    expect(text).toContain('Read 12 books');
+
+    const bars = (fixture.nativeElement as HTMLElement).querySelectorAll('.training-bar');
+    expect(bars.length).toBe(2);
   });
 
-  it('saves the reading notes', async () => {
+  it('adds a reading entry via the note panel', async () => {
     await TestBed.configureTestingModule({
       imports: [Quarterly],
       providers: [{ provide: Api, useValue: apiStub() }],
@@ -61,15 +83,12 @@ describe('Quarterly', () => {
     fixture.detectChanges();
 
     const component = fixture.componentInstance;
-    component.setReadingInput('New reading notes');
-    component.saveReading();
+    component.addReadingEntry('New reading entry');
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const textarea = (fixture.nativeElement as HTMLElement).querySelector(
-      'textarea',
-    ) as HTMLTextAreaElement;
-    expect(textarea.value).toBe('New reading notes');
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('New reading entry');
   });
 
   it('adds a win and clears the input', async () => {
@@ -92,7 +111,7 @@ describe('Quarterly', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Ran a 10k');
     const input = (fixture.nativeElement as HTMLElement).querySelector(
-      'input[type="text"]',
+      '.win-input',
     ) as HTMLInputElement;
     expect(input.value).toBe('');
   });

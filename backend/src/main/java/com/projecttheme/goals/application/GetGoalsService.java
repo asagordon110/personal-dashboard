@@ -17,6 +17,6 @@ public class GetGoalsService implements GetGoals {
 
   @Override
   public List<Goal> getGoals() {
-    return goalRepository.findAll();
+    return goalRepository.findAll().stream().filter(goal -> !goal.completed()).toList();
   }
 }

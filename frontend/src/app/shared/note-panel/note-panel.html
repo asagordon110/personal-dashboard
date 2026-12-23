@@ -1,0 +1,55 @@
+<section class="note-panel">
+  <div class="note-panel-header">
+    @if (editingTitle()) {
+      <input
+        type="text"
+        class="note-panel-title-input"
+        [value]="draftTitle()"
+        (input)="setDraftTitle($any($event.target).value)"
+        (keydown.enter)="saveTitle()"
+        (keydown.escape)="cancelEditingTitle()"
+      />
+      <button type="button" class="note-panel-title-save" (click)="saveTitle()">Save</button>
+      <button type="button" class="note-panel-title-cancel" (click)="cancelEditingTitle()">
+        Cancel
+      </button>
+    } @else {
+      <h3>{{ displayTitle() }}</h3>
+      <button
+        type="button"
+        class="note-panel-edit-title"
+        (click)="startEditingTitle()"
+        aria-label="Edit question"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    }
+  </div>
+
+  @if (entries().length > 0) {
+    <ul class="note-panel-entries">
+      @for (entry of entries(); track $index) {
+        <li>{{ entry }}</li>
+      }
+    </ul>
+  } @else {
+    <p class="note-panel-empty">Nothing added yet.</p>
+  }
+
+  <form class="note-panel-form" (submit)="$event.preventDefault(); submit()">
+    <input
+      type="text"
+      [placeholder]="placeholder()"
+      [value]="draftEntry()"
+      (input)="setDraftEntry($any($event.target).value)"
+    />
+    <button type="submit">Add</button>
+  </form>
+</section>

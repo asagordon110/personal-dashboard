@@ -4,14 +4,57 @@
   <p>Q{{ review.quarter }} {{ review.year }}</p>
 
   <section>
-    <h3>Reading</h3>
-    <textarea
-      [value]="readingInput()"
-      (input)="setReadingInput($any($event.target).value)"
-      rows="4"
-    ></textarea>
-    <button type="button" (click)="saveReading()">Save</button>
+    <h3>Training days per week</h3>
+    @if (trainingBars().length > 0) {
+      <div class="training-chart">
+        @for (bar of trainingBars(); track bar.weekStart) {
+          <div class="training-bar-column">
+            <span class="training-bar-count">{{ bar.daysTrained }}</span>
+            <div
+              class="training-bar"
+              [class.best]="bar.best"
+              [style.height.%]="bar.heightPercent"
+            ></div>
+            <span class="training-bar-label">{{ bar.weekStart }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <p>No training data for this quarter yet.</p>
+    }
   </section>
+
+  <section>
+    <h3>Goals due this quarter</h3>
+    @if (review.goals && review.goals.length > 0) {
+      <ul class="quarter-goals">
+        @for (goal of review.goals; track goal.id) {
+          <li>
+            {{ goal.title }} <span class="quarter-goal-date">({{ goal.targetDate }})</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>No goals due this quarter.</p>
+    }
+  </section>
+
+  <div class="panel-grid">
+    <app-note-panel
+      title="Reading"
+      [entries]="review.readingEntries ?? []"
+      storageKey="quarterly-reading"
+      placeholder="What are you reading?"
+      (submitEntry)="addReadingEntry($event)"
+    />
+    <app-note-panel
+      title="What to improve"
+      [entries]="review.improvementEntries ?? []"
+      storageKey="quarterly-improvement"
+      placeholder="What should improve this quarter?"
+      (submitEntry)="addImprovementEntry($event)"
+    />
+  </div>
 
   <section>
     <h3>Wins</h3>
@@ -27,7 +70,12 @@
 
     <label>
       Add a win
-      <input type="text" [value]="newWin()" (input)="setNewWin($any($event.target).value)" />
+      <input
+        type="text"
+        class="win-input"
+        [value]="newWin()"
+        (input)="setNewWin($any($event.target).value)"
+      />
     </label>
     <button type="button" (click)="addWin()">Add</button>
   </section>

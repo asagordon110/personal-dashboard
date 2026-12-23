@@ -1,60 +1,65 @@
 <h2>Yearly vision board</h2>
 
 @if (board(); as b) {
-  <h3>{{ b.year }}</h3>
+  <div class="vision-banner">
+    <h3 class="vision-year">{{ b.year }}</h3>
+  </div>
 
   <section>
-    <h4>What is my life vision for the year?</h4>
-    <textarea
-      rows="4"
-      [value]="lifeVisionInput()"
-      (input)="lifeVisionInput.set($any($event.target).value)"
-    ></textarea>
-    <button type="button" (click)="saveLifeVision()">Save</button>
+    <h3>Goals due this year</h3>
+    @if (b.goals && b.goals.length > 0) {
+      <ul class="year-goals">
+        @for (goal of b.goals; track goal.id) {
+          <li>
+            {{ goal.title }} <span class="year-goal-date">({{ goal.targetDate }})</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>No goals due this year.</p>
+    }
   </section>
 
-  <section>
-    <h4>List of yearly goals</h4>
-    <textarea
-      rows="4"
-      [value]="yearlyGoalsInput()"
-      (input)="yearlyGoalsInput.set($any($event.target).value)"
-    ></textarea>
-    <button type="button" (click)="saveYearlyGoals()">Save</button>
-  </section>
+  <div class="panel-grid">
+    <app-note-panel
+      title="What is my life vision for the year?"
+      [entries]="b.lifeVisionEntries ?? []"
+      storageKey="yearly-life-vision"
+      placeholder="Add to your life vision"
+      (submitEntry)="addLifeVisionEntry($event)"
+    />
+    <app-note-panel
+      title="List of yearly goals"
+      [entries]="b.yearlyGoalEntries ?? []"
+      storageKey="yearly-goals"
+      placeholder="Add a yearly goal"
+      (submitEntry)="addYearlyGoalEntry($event)"
+    />
+    <app-note-panel
+      title="What do I need to focus on?"
+      [entries]="b.focusNeededEntries ?? []"
+      storageKey="yearly-focus-needed"
+      placeholder="What needs focus?"
+      (submitEntry)="addFocusNeededEntry($event)"
+    />
+    <app-note-panel
+      title="What do I need to change?"
+      [entries]="b.changesNeededEntries ?? []"
+      storageKey="yearly-changes-needed"
+      placeholder="What needs to change?"
+      (submitEntry)="addChangesNeededEntry($event)"
+    />
+    <app-note-panel
+      title="Reading"
+      [entries]="b.readingEntries ?? []"
+      storageKey="yearly-reading"
+      placeholder="What are you reading?"
+      (submitEntry)="addYearlyReadingEntry($event)"
+    />
+  </div>
 
   <section>
-    <h4>What do I need to focus on?</h4>
-    <textarea
-      rows="4"
-      [value]="focusNeededInput()"
-      (input)="focusNeededInput.set($any($event.target).value)"
-    ></textarea>
-    <button type="button" (click)="saveFocusNeeded()">Save</button>
-  </section>
-
-  <section>
-    <h4>What do I need to change?</h4>
-    <textarea
-      rows="4"
-      [value]="changesNeededInput()"
-      (input)="changesNeededInput.set($any($event.target).value)"
-    ></textarea>
-    <button type="button" (click)="saveChangesNeeded()">Save</button>
-  </section>
-
-  <section>
-    <h4>Reading</h4>
-    <textarea
-      rows="4"
-      [value]="readingInput()"
-      (input)="readingInput.set($any($event.target).value)"
-    ></textarea>
-    <button type="button" (click)="saveReading()">Save</button>
-  </section>
-
-  <section>
-    <h4>Wins</h4>
+    <h3>Wins</h3>
     @if (b.wins && b.wins.length > 0) {
       <ul>
         @for (win of b.wins; track win) {
@@ -78,7 +83,7 @@
   </section>
 
   <section>
-    <h4>Focus buckets</h4>
+    <h3>Focus buckets</h3>
     @if (b.focusBuckets && b.focusBuckets.length > 0) {
       <ul>
         @for (bucket of b.focusBuckets; track bucket.id) {

@@ -1,18 +1,14 @@
 package com.projecttheme.weekly.application.port.out;
 
+import com.projecttheme.weekly.domain.WeeklyNotePanel;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 public interface WeeklyReviewRepository {
 
-  Optional<String> findMainFocus(LocalDate weekStart);
+  List<String> findNoteEntries(LocalDate weekStart, WeeklyNotePanel panel);
 
-  void saveMainFocus(LocalDate weekStart, String mainFocus);
-
-  Optional<String> findReading(LocalDate weekStart);
-
-  void saveReading(LocalDate weekStart, String reading);
+  void addNoteEntry(LocalDate weekStart, WeeklyNotePanel panel, String text);
 
   List<String> findWins(LocalDate weekStart);
 

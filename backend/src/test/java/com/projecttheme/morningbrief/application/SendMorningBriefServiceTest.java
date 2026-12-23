@@ -33,7 +33,12 @@ class SendMorningBriefServiceTest {
               new NutritionTargets(3000, 180, 428, 63),
               List.of(
                   new Goal(
-                      1L, "Save $10k", LocalDate.of(2027, 12, 31), LinkedComponent.MONEY, 40)));
+                      1L,
+                      "Save $10k",
+                      LocalDate.of(2027, 12, 31),
+                      LinkedComponent.MONEY,
+                      40,
+                      false)));
 
   @Test
   void sendsTheBriefAndRecordsDeliveryWhenNotAlreadySentToday() {

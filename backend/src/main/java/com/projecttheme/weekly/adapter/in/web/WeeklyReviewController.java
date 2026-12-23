@@ -1,13 +1,13 @@
 package com.projecttheme.weekly.adapter.in.web;
 
+import com.projecttheme.weekly.application.port.in.AddWeeklyFocusEntry;
+import com.projecttheme.weekly.application.port.in.AddWeeklyReadingEntry;
+import com.projecttheme.weekly.application.port.in.AddWeeklyTodoEntry;
 import com.projecttheme.weekly.application.port.in.AddWeeklyWin;
 import com.projecttheme.weekly.application.port.in.GetWeeklyReview;
-import com.projecttheme.weekly.application.port.in.UpdateWeeklyMainFocus;
-import com.projecttheme.weekly.application.port.in.UpdateWeeklyReading;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,18 +18,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class WeeklyReviewController {
 
   private final GetWeeklyReview getWeeklyReview;
-  private final UpdateWeeklyMainFocus updateWeeklyMainFocus;
-  private final UpdateWeeklyReading updateWeeklyReading;
+  private final AddWeeklyFocusEntry addWeeklyFocusEntry;
+  private final AddWeeklyReadingEntry addWeeklyReadingEntry;
+  private final AddWeeklyTodoEntry addWeeklyTodoEntry;
   private final AddWeeklyWin addWeeklyWin;
 
   public WeeklyReviewController(
       GetWeeklyReview getWeeklyReview,
-      UpdateWeeklyMainFocus updateWeeklyMainFocus,
-      UpdateWeeklyReading updateWeeklyReading,
+      AddWeeklyFocusEntry addWeeklyFocusEntry,
+      AddWeeklyReadingEntry addWeeklyReadingEntry,
+      AddWeeklyTodoEntry addWeeklyTodoEntry,
       AddWeeklyWin addWeeklyWin) {
     this.getWeeklyReview = getWeeklyReview;
-    this.updateWeeklyMainFocus = updateWeeklyMainFocus;
-    this.updateWeeklyReading = updateWeeklyReading;
+    this.addWeeklyFocusEntry = addWeeklyFocusEntry;
+    this.addWeeklyReadingEntry = addWeeklyReadingEntry;
+    this.addWeeklyTodoEntry = addWeeklyTodoEntry;
     this.addWeeklyWin = addWeeklyWin;
   }
 
@@ -38,14 +41,19 @@ public class WeeklyReviewController {
     return WeeklyReviewResponse.from(getWeeklyReview.getWeeklyReview());
   }
 
-  @PatchMapping("/main-focus")
-  public WeeklyReviewResponse updateWeeklyMainFocus(@Valid @RequestBody WeeklyTextRequest request) {
-    return WeeklyReviewResponse.from(updateWeeklyMainFocus.updateWeeklyMainFocus(request.text()));
+  @PostMapping("/focus-entries")
+  public WeeklyReviewResponse addFocusEntry(@Valid @RequestBody WeeklyTextRequest request) {
+    return WeeklyReviewResponse.from(addWeeklyFocusEntry.addWeeklyFocusEntry(request.text()));
   }
 
-  @PatchMapping("/reading")
-  public WeeklyReviewResponse updateWeeklyReading(@Valid @RequestBody WeeklyTextRequest request) {
-    return WeeklyReviewResponse.from(updateWeeklyReading.updateWeeklyReading(request.text()));
+  @PostMapping("/reading-entries")
+  public WeeklyReviewResponse addReadingEntry(@Valid @RequestBody WeeklyTextRequest request) {
+    return WeeklyReviewResponse.from(addWeeklyReadingEntry.addWeeklyReadingEntry(request.text()));
+  }
+
+  @PostMapping("/todo-entries")
+  public WeeklyReviewResponse addTodoEntry(@Valid @RequestBody WeeklyTextRequest request) {
+    return WeeklyReviewResponse.from(addWeeklyTodoEntry.addWeeklyTodoEntry(request.text()));
   }
 
   @PostMapping("/wins")

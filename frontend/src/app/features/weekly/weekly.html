@@ -2,24 +2,23 @@
 
 @if (review(); as r) {
   <section>
-    <h3>Main focus for the week</h3>
-    <textarea
-      [value]="mainFocusInput()"
-      (input)="setMainFocusInput($any($event.target).value)"
-    ></textarea>
-    <button type="button" (click)="saveMainFocus()">Save</button>
-  </section>
-
-  <section>
     <h3>Gym days this week</h3>
-    <ul>
+    <ul class="gym-strip">
       @for (day of gymDays(); track day.date) {
-        <li>
-          {{ day.label }}
+        <li class="gym-day" [class.trained]="day.trained">
+          <span class="gym-day-label">{{ day.label }}</span>
           @if (day.trained) {
-            <span>✅</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M5 13l4 4L19 7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           } @else {
-            <span>—</span>
+            <span class="gym-day-dash">—</span>
           }
         </li>
       }
@@ -27,13 +26,43 @@
   </section>
 
   <section>
-    <h3>Reading</h3>
-    <textarea
-      [value]="readingInput()"
-      (input)="setReadingInput($any($event.target).value)"
-    ></textarea>
-    <button type="button" (click)="saveReading()">Save</button>
+    <h3>Goals due this week</h3>
+    @if (r.goals && r.goals.length > 0) {
+      <ul class="week-goals">
+        @for (goal of r.goals; track goal.id) {
+          <li>
+            {{ goal.title }} <span class="week-goal-date">({{ goal.targetDate }})</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>No goals due this week.</p>
+    }
   </section>
+
+  <div class="panel-grid">
+    <app-note-panel
+      title="Main focus for the week"
+      [entries]="r.focusEntries ?? []"
+      storageKey="weekly-focus"
+      placeholder="What's the main focus this week?"
+      (submitEntry)="addFocusEntry($event)"
+    />
+    <app-note-panel
+      title="What needs to be done this week"
+      [entries]="r.todoEntries ?? []"
+      storageKey="weekly-todo"
+      placeholder="Add a to-do"
+      (submitEntry)="addTodoEntry($event)"
+    />
+    <app-note-panel
+      title="Reading"
+      [entries]="r.readingEntries ?? []"
+      storageKey="weekly-reading"
+      placeholder="What are you reading?"
+      (submitEntry)="addReadingEntry($event)"
+    />
+  </div>
 
   <section>
     <h3>Wins</h3>

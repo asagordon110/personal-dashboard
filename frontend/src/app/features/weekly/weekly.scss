@@ -1,0 +1,58 @@
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.week-goals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.week-goal-date {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.gym-strip {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.gym-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.gym-day.trained {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.gym-day svg {
+  width: 18px;
+  height: 18px;
+}
+
+.gym-day-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.gym-day-dash {
+  font-size: 0.9rem;
+}

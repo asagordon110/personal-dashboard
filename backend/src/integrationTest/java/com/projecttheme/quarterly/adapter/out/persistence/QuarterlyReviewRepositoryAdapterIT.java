@@ -2,6 +2,7 @@ package com.projecttheme.quarterly.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.projecttheme.quarterly.domain.QuarterlyNotePanel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -32,21 +33,24 @@ class QuarterlyReviewRepositoryAdapterIT {
   @Autowired private QuarterlyReviewRepositoryAdapter adapter;
 
   @Test
-  void savesAndFindsTheReadingForAPeriod() {
-    assertThat(adapter.findReading(2026, 4)).isEmpty();
+  void addsAndFindsReadingEntriesForAPeriod() {
+    assertThat(adapter.findNoteEntries(2026, 4, QuarterlyNotePanel.READING)).isEmpty();
 
-    adapter.saveReading(2026, 4, "Reading Atomic Habits");
+    adapter.addNoteEntry(2026, 4, QuarterlyNotePanel.READING, "Reading Atomic Habits");
 
-    assertThat(adapter.findReading(2026, 4)).contains("Reading Atomic Habits");
+    assertThat(adapter.findNoteEntries(2026, 4, QuarterlyNotePanel.READING))
+        .containsExactly("Reading Atomic Habits");
   }
 
   @Test
-  void updatingTheReadingOverwritesThePreviousValue() {
-    adapter.saveReading(2026, 1, "First draft");
+  void panelsAreKeptIndependentForTheSamePeriod() {
+    adapter.addNoteEntry(2026, 1, QuarterlyNotePanel.READING, "First draft");
+    adapter.addNoteEntry(2026, 1, QuarterlyNotePanel.IMPROVEMENT, "Sleep earlier");
 
-    adapter.saveReading(2026, 1, "Final draft");
-
-    assertThat(adapter.findReading(2026, 1)).contains("Final draft");
+    assertThat(adapter.findNoteEntries(2026, 1, QuarterlyNotePanel.READING))
+        .containsExactly("First draft");
+    assertThat(adapter.findNoteEntries(2026, 1, QuarterlyNotePanel.IMPROVEMENT))
+        .containsExactly("Sleep earlier");
   }
 
   @Test

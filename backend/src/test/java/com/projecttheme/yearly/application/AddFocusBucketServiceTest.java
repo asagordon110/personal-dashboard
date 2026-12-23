@@ -23,6 +23,7 @@ class AddFocusBucketServiceTest {
             new FakeYearlyVisionBoardRepository(),
             new FakeYearlyWinRepository(),
             focusBucketRepository,
+            new FakeGetGoalsByTargetDateRange(),
             CLOCK);
     AddFocusBucketService service =
         new AddFocusBucketService(focusBucketRepository, getYearlyVisionBoard, CLOCK);
@@ -42,6 +43,7 @@ class AddFocusBucketServiceTest {
             new FakeYearlyVisionBoardRepository(),
             new FakeYearlyWinRepository(),
             focusBucketRepository,
+            new FakeGetGoalsByTargetDateRange(),
             CLOCK);
     AddFocusBucketService service =
         new AddFocusBucketService(focusBucketRepository, getYearlyVisionBoard, CLOCK);

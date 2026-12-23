@@ -5,6 +5,8 @@ import { addHabit as addHabitFn } from '../../api/fn/habits-controller/add-habit
 import { toggleHabitDay as toggleHabitDayFn } from '../../api/fn/habits-controller/toggle-habit-day';
 import { HabitWeekResponse } from '../../api/models/habit-week-response';
 
+const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
 function currentWeekDates(): string[] {
   const today = new Date();
   const dayIndex = (today.getDay() + 6) % 7; // Monday = 0 ... Sunday = 6
@@ -20,6 +22,17 @@ function currentWeekDates(): string[] {
   return dates;
 }
 
+function formatMonthDay(date: string): string {
+  const [, month, day] = date.split('-');
+  return `${month}/${day}`;
+}
+
+function weekRangeLabel(weekDates: string[]): string {
+  const monday = weekDates[0];
+  const sunday = weekDates[weekDates.length - 1];
+  return `Mon ${formatMonthDay(monday)} - Sun ${formatMonthDay(sunday)}`;
+}
+
 @Component({
   selector: 'app-habits',
   templateUrl: './habits.html',
@@ -29,6 +42,8 @@ export class Habits {
 
   protected readonly habits = signal<HabitWeekResponse[]>([]);
   protected readonly weekDates = currentWeekDates();
+  protected readonly weekRangeLabel = weekRangeLabel(this.weekDates);
+  protected readonly weekdayLabels = WEEKDAY_LABELS;
   protected readonly newHabitName = signal('');
 
   constructor() {

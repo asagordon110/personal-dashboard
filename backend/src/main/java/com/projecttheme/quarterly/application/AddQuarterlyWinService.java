@@ -1,6 +1,7 @@
 package com.projecttheme.quarterly.application;
 
 import com.projecttheme.quarterly.application.port.in.AddQuarterlyWin;
+import com.projecttheme.quarterly.application.port.in.GetQuarterlyReview;
 import com.projecttheme.quarterly.application.port.out.QuarterlyReviewRepository;
 import com.projecttheme.quarterly.domain.CurrentQuarter;
 import com.projecttheme.quarterly.domain.QuarterlyReview;
@@ -12,10 +13,15 @@ import org.springframework.stereotype.Service;
 public class AddQuarterlyWinService implements AddQuarterlyWin {
 
   private final QuarterlyReviewRepository quarterlyReviewRepository;
+  private final GetQuarterlyReview getQuarterlyReview;
   private final Clock clock;
 
-  public AddQuarterlyWinService(QuarterlyReviewRepository quarterlyReviewRepository, Clock clock) {
+  public AddQuarterlyWinService(
+      QuarterlyReviewRepository quarterlyReviewRepository,
+      GetQuarterlyReview getQuarterlyReview,
+      Clock clock) {
     this.quarterlyReviewRepository = quarterlyReviewRepository;
+    this.getQuarterlyReview = getQuarterlyReview;
     this.clock = clock;
   }
 
@@ -28,8 +34,6 @@ public class AddQuarterlyWinService implements AddQuarterlyWin {
     int year = CurrentQuarter.yearOf(today);
     int quarter = CurrentQuarter.quarterOf(today);
     quarterlyReviewRepository.addWin(year, quarter, text);
-    String reading = quarterlyReviewRepository.findReading(year, quarter).orElse("");
-    return new QuarterlyReview(
-        year, quarter, reading, quarterlyReviewRepository.findWins(year, quarter));
+    return getQuarterlyReview.getQuarterlyReview();
   }
 }

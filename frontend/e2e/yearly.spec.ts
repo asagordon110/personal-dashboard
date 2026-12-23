@@ -1,15 +1,17 @@
 import { expect, test } from '@playwright/test';
 
-test('shows the current year and allows saving panels, adding a win, and adding a focus bucket', async ({
+test('shows the current year and allows adding note entries, a win, and a focus bucket', async ({
   page,
 }) => {
   await page.goto('/yearly');
 
   await expect(page.getByRole('heading', { name: /20\d\d/ })).toBeVisible();
 
-  await page.getByRole('textbox').first().fill('See the world');
-  await page.getByRole('button', { name: 'Save' }).first().click();
-  await expect(page.getByRole('textbox').first()).toHaveValue('See the world');
+  const visionPanel = page.locator('.note-panel', { hasText: 'What is my life vision' });
+  const visionEntry = `See the world ${Date.now()}`;
+  await visionPanel.locator('.note-panel-form input').fill(visionEntry);
+  await visionPanel.getByRole('button', { name: 'Add' }).click();
+  await expect(visionPanel.getByText(visionEntry)).toBeVisible();
 
   const win = `Shipped the dashboard ${Date.now()}`;
   await page.getByLabel('Add a win').fill(win);
@@ -24,7 +26,7 @@ test('shows the current year and allows saving panels, adding a win, and adding 
   await expect(page.getByText('Lift three times a week').first()).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('textbox').first()).toHaveValue('See the world');
+  await expect(visionPanel.getByText(visionEntry)).toBeVisible();
   await expect(page.getByText(win)).toBeVisible();
   await expect(page.getByText(focusTitle)).toBeVisible();
 });

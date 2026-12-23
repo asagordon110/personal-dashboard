@@ -34,7 +34,9 @@ class GetTodaySummaryServiceTest {
                 LocalDate.of(2026, 12, 19), "Bench Press", 1, 10, BigDecimal.valueOf(135), 8, 10));
     NutritionTargets nutritionTargets = new NutritionTargets(2200, 180, 200, 70);
     List<Goal> goals =
-        List.of(new Goal(1, "Bench 225", LocalDate.of(2027, 6, 1), LinkedComponent.TRAINING, 40));
+        List.of(
+            new Goal(
+                1, "Bench 225", LocalDate.of(2027, 6, 1), LinkedComponent.TRAINING, 40, false));
 
     GetCalendarEvents getCalendarEvents =
         (start, end) -> {

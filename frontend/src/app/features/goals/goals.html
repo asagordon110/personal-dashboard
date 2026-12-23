@@ -1,31 +1,79 @@
 <h2>Goals</h2>
 
-@if (goals().length === 0) {
-  <p>Loading…</p>
-} @else {
-  <ul>
-    @for (goal of goals(); track goal.id) {
-      <li>
-        <h3>{{ goal.title }}</h3>
-        <p>Target: {{ goal.targetDate }}</p>
-        @if (goal.linkedComponent) {
-          <p>Linked to: {{ goal.linkedComponent }}</p>
-        }
-        <progress [value]="goal.progressPercent ?? 0" max="100"></progress>
-        <span>{{ goal.progressPercent ?? 0 }}%</span>
+<form class="goal-add-form" (submit)="$event.preventDefault(); addGoal()">
+  <label>
+    Title
+    <input
+      type="text"
+      [value]="newGoalTitle()"
+      (input)="setNewGoalTitle($any($event.target).value)"
+    />
+  </label>
+  <label>
+    Target date
+    <input
+      type="date"
+      [value]="newGoalTargetDate()"
+      (input)="setNewGoalTargetDate($any($event.target).value)"
+    />
+  </label>
+  <label>
+    Linked component
+    <select
+      [value]="newGoalLinkedComponent() ?? ''"
+      (change)="setNewGoalLinkedComponent($any($event.target).value)"
+    >
+      <option value="">None</option>
+      <option value="TRAINING">Training</option>
+      <option value="NUTRITION">Nutrition</option>
+      <option value="MONEY">Money</option>
+    </select>
+  </label>
+  <button type="submit">Add goal</button>
+</form>
 
-        <div>
-          <label>
-            Update progress (%)
-            <input
-              type="number"
-              min="0"
-              max="100"
-              [value]="progressInput(goal.id ?? 0)"
-              (input)="setProgressInput(goal.id ?? 0, $any($event.target).value)"
-            />
-          </label>
-          <button type="button" (click)="updateProgress(goal.id ?? 0)">Update</button>
+@if (goals().length === 0) {
+  <p>No goals yet.</p>
+} @else {
+  <ul class="goal-grid">
+    @for (goal of goals(); track goal.id) {
+      <li class="goal-card" [class.completing]="isCompleting(goal.id ?? 0)">
+        <div class="goal-tile" [style.background-image]="tileImage(goal.linkedComponent)">
+          @if (goal.linkedComponent) {
+            <span class="goal-chip">{{ goal.linkedComponent }}</span>
+          }
+        </div>
+        <div class="goal-body">
+          <h3>{{ goal.title }}</h3>
+          <p class="goal-target">Target: {{ goal.targetDate }}</p>
+
+          <div class="goal-progress">
+            <progress [value]="goal.progressPercent ?? 0" max="100"></progress>
+            <span>{{ goal.progressPercent ?? 0 }}%</span>
+          </div>
+
+          <div class="goal-update">
+            <label>
+              Update progress (%)
+              <input
+                type="number"
+                min="0"
+                max="100"
+                [value]="progressInput(goal.id ?? 0)"
+                (input)="setProgressInput(goal.id ?? 0, $any($event.target).value)"
+              />
+            </label>
+            <button type="button" (click)="updateProgress(goal.id ?? 0)">Update</button>
+          </div>
+
+          <button
+            type="button"
+            class="goal-complete"
+            [disabled]="isCompleting(goal.id ?? 0)"
+            (click)="completeGoal(goal.id ?? 0)"
+          >
+            Mark complete
+          </button>
         </div>
       </li>
     }

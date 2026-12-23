@@ -1,17 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
 import { Api } from '../../api/api';
+import { addChangesNeededEntry as addChangesNeededEntryFn } from '../../api/fn/yearly-controller/add-changes-needed-entry';
+import { addFocusNeededEntry as addFocusNeededEntryFn } from '../../api/fn/yearly-controller/add-focus-needed-entry';
+import { addLifeVisionEntry as addLifeVisionEntryFn } from '../../api/fn/yearly-controller/add-life-vision-entry';
 import { addYearlyFocusBucket as addYearlyFocusBucketFn } from '../../api/fn/yearly-controller/add-yearly-focus-bucket';
+import { addYearlyGoalEntry as addYearlyGoalEntryFn } from '../../api/fn/yearly-controller/add-yearly-goal-entry';
+import { addYearlyReadingEntry as addYearlyReadingEntryFn } from '../../api/fn/yearly-controller/add-yearly-reading-entry';
 import { addYearlyWin as addYearlyWinFn } from '../../api/fn/yearly-controller/add-yearly-win';
 import { getYearlyVisionBoard as getYearlyVisionBoardFn } from '../../api/fn/yearly-controller/get-yearly-vision-board';
-import { updateYearlyChangesNeeded as updateYearlyChangesNeededFn } from '../../api/fn/yearly-controller/update-yearly-changes-needed';
-import { updateYearlyFocusNeeded as updateYearlyFocusNeededFn } from '../../api/fn/yearly-controller/update-yearly-focus-needed';
-import { updateYearlyGoals as updateYearlyGoalsFn } from '../../api/fn/yearly-controller/update-yearly-goals';
-import { updateYearlyLifeVision as updateYearlyLifeVisionFn } from '../../api/fn/yearly-controller/update-yearly-life-vision';
-import { updateYearlyReading as updateYearlyReadingFn } from '../../api/fn/yearly-controller/update-yearly-reading';
 import { YearlyVisionBoardResponse } from '../../api/models/yearly-vision-board-response';
+import { NotePanel } from '../../shared/note-panel/note-panel';
 
 @Component({
   selector: 'app-yearly',
+  imports: [NotePanel],
+  styleUrl: './yearly.scss',
   templateUrl: './yearly.html',
 })
 export class Yearly {
@@ -19,47 +22,42 @@ export class Yearly {
 
   protected readonly board = signal<YearlyVisionBoardResponse | null>(null);
 
-  readonly lifeVisionInput = signal('');
-  readonly yearlyGoalsInput = signal('');
-  readonly focusNeededInput = signal('');
-  readonly changesNeededInput = signal('');
-  readonly readingInput = signal('');
   readonly newWinInput = signal('');
   readonly newFocusBucketTitle = signal('');
   readonly newFocusBucketInformation = signal('');
 
   constructor() {
-    this.api.invoke(getYearlyVisionBoardFn, {}).then((response) => this.applyBoard(response));
+    this.api.invoke(getYearlyVisionBoardFn, {}).then((response) => this.board.set(response));
   }
 
-  saveLifeVision(): void {
+  addLifeVisionEntry(text: string): void {
     this.api
-      .invoke(updateYearlyLifeVisionFn, { body: { text: this.lifeVisionInput() } })
-      .then((response) => this.applyBoard(response));
+      .invoke(addLifeVisionEntryFn, { body: { text } })
+      .then((response) => this.board.set(response));
   }
 
-  saveYearlyGoals(): void {
+  addYearlyGoalEntry(text: string): void {
     this.api
-      .invoke(updateYearlyGoalsFn, { body: { text: this.yearlyGoalsInput() } })
-      .then((response) => this.applyBoard(response));
+      .invoke(addYearlyGoalEntryFn, { body: { text } })
+      .then((response) => this.board.set(response));
   }
 
-  saveFocusNeeded(): void {
+  addFocusNeededEntry(text: string): void {
     this.api
-      .invoke(updateYearlyFocusNeededFn, { body: { text: this.focusNeededInput() } })
-      .then((response) => this.applyBoard(response));
+      .invoke(addFocusNeededEntryFn, { body: { text } })
+      .then((response) => this.board.set(response));
   }
 
-  saveChangesNeeded(): void {
+  addChangesNeededEntry(text: string): void {
     this.api
-      .invoke(updateYearlyChangesNeededFn, { body: { text: this.changesNeededInput() } })
-      .then((response) => this.applyBoard(response));
+      .invoke(addChangesNeededEntryFn, { body: { text } })
+      .then((response) => this.board.set(response));
   }
 
-  saveReading(): void {
+  addYearlyReadingEntry(text: string): void {
     this.api
-      .invoke(updateYearlyReadingFn, { body: { text: this.readingInput() } })
-      .then((response) => this.applyBoard(response));
+      .invoke(addYearlyReadingEntryFn, { body: { text } })
+      .then((response) => this.board.set(response));
   }
 
   addWin(): void {
@@ -68,7 +66,7 @@ export class Yearly {
       return;
     }
     this.api.invoke(addYearlyWinFn, { body: { text } }).then((response) => {
-      this.applyBoard(response);
+      this.board.set(response);
       this.newWinInput.set('');
     });
   }
@@ -80,18 +78,9 @@ export class Yearly {
     }
     const information = this.newFocusBucketInformation() || undefined;
     this.api.invoke(addYearlyFocusBucketFn, { body: { title, information } }).then((response) => {
-      this.applyBoard(response);
+      this.board.set(response);
       this.newFocusBucketTitle.set('');
       this.newFocusBucketInformation.set('');
     });
-  }
-
-  private applyBoard(response: YearlyVisionBoardResponse): void {
-    this.board.set(response);
-    this.lifeVisionInput.set(response.lifeVision ?? '');
-    this.yearlyGoalsInput.set(response.yearlyGoals ?? '');
-    this.focusNeededInput.set(response.focusNeeded ?? '');
-    this.changesNeededInput.set(response.changesNeeded ?? '');
-    this.readingInput.set(response.reading ?? '');
   }
 }

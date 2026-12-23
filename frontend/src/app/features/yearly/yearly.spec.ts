@@ -1,22 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { Api } from '../../api/api';
+import { addLifeVisionEntry } from '../../api/fn/yearly-controller/add-life-vision-entry';
 import { addYearlyFocusBucket } from '../../api/fn/yearly-controller/add-yearly-focus-bucket';
 import { addYearlyWin } from '../../api/fn/yearly-controller/add-yearly-win';
 import { getYearlyVisionBoard } from '../../api/fn/yearly-controller/get-yearly-vision-board';
-import { updateYearlyLifeVision } from '../../api/fn/yearly-controller/update-yearly-life-vision';
 import { Yearly } from './yearly';
 
 describe('Yearly', () => {
   function baseBoard() {
     return {
       year: 2026,
-      lifeVision: 'See the world',
-      yearlyGoals: 'Run a marathon',
-      focusNeeded: 'Deep work blocks',
-      changesNeeded: 'Fewer late nights',
-      reading: 'Atomic Habits',
+      lifeVisionEntries: ['See the world'],
+      yearlyGoalEntries: ['Run a marathon'],
+      focusNeededEntries: ['Deep work blocks'],
+      changesNeededEntries: ['Fewer late nights'],
+      readingEntries: ['Atomic Habits'],
       wins: ['Shipped the dashboard'],
       focusBuckets: [{ id: 1, title: 'Health', information: 'Lift three times a week' }],
+      goals: [{ id: 1, title: 'Read 12 books', targetDate: '2026-11-01', progressPercent: 0 }],
     };
   }
 
@@ -26,8 +27,11 @@ describe('Yearly', () => {
         if (fn === getYearlyVisionBoard) {
           return Promise.resolve(baseBoard());
         }
-        if (fn === updateYearlyLifeVision) {
-          return Promise.resolve({ ...baseBoard(), lifeVision: params.body?.text });
+        if (fn === addLifeVisionEntry) {
+          return Promise.resolve({
+            ...baseBoard(),
+            lifeVisionEntries: [...baseBoard().lifeVisionEntries, params.body?.text ?? ''],
+          });
         }
         if (fn === addYearlyWin) {
           return Promise.resolve({
@@ -49,7 +53,7 @@ describe('Yearly', () => {
     };
   }
 
-  it('renders the current years board, wins, and focus buckets', async () => {
+  it('renders the current years board, goals, panels, wins, and focus buckets', async () => {
     await TestBed.configureTestingModule({
       imports: [Yearly],
       providers: [{ provide: Api, useValue: apiStub() }],
@@ -62,12 +66,18 @@ describe('Yearly', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('2026');
+    expect(text).toContain('See the world');
+    expect(text).toContain('Run a marathon');
+    expect(text).toContain('Deep work blocks');
+    expect(text).toContain('Fewer late nights');
+    expect(text).toContain('Atomic Habits');
     expect(text).toContain('Shipped the dashboard');
     expect(text).toContain('Health');
     expect(text).toContain('Lift three times a week');
+    expect(text).toContain('Read 12 books');
   });
 
-  it('saves the life vision panel', async () => {
+  it('adds a life vision entry via the note panel', async () => {
     await TestBed.configureTestingModule({
       imports: [Yearly],
       providers: [{ provide: Api, useValue: apiStub() }],
@@ -79,12 +89,11 @@ describe('Yearly', () => {
     fixture.detectChanges();
 
     const component = fixture.componentInstance;
-    component.lifeVisionInput.set('New vision');
-    component.saveLifeVision();
+    component.addLifeVisionEntry('New vision entry');
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(component.lifeVisionInput()).toBe('New vision');
+    expect((fixture.nativeElement as HTMLElement).textContent ?? '').toContain('New vision entry');
   });
 
   it('adds a win and shows it in the list', async () => {

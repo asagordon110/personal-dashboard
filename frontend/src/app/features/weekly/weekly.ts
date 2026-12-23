@@ -1,10 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Api } from '../../api/api';
-import { getWeeklyReview } from '../../api/fn/weekly-review-controller/get-weekly-review';
-import { updateWeeklyMainFocus as updateWeeklyMainFocusFn } from '../../api/fn/weekly-review-controller/update-weekly-main-focus';
-import { updateWeeklyReading as updateWeeklyReadingFn } from '../../api/fn/weekly-review-controller/update-weekly-reading';
+import { addFocusEntry as addFocusEntryFn } from '../../api/fn/weekly-review-controller/add-focus-entry';
+import { addReadingEntry as addReadingEntryFn } from '../../api/fn/weekly-review-controller/add-reading-entry';
+import { addTodoEntry as addTodoEntryFn } from '../../api/fn/weekly-review-controller/add-todo-entry';
 import { addWeeklyWin as addWeeklyWinFn } from '../../api/fn/weekly-review-controller/add-weekly-win';
+import { getWeeklyReview } from '../../api/fn/weekly-review-controller/get-weekly-review';
 import { WeeklyReviewResponse } from '../../api/models/weekly-review-response';
+import { NotePanel } from '../../shared/note-panel/note-panel';
 
 interface GymDay {
   date: string;
@@ -14,14 +16,14 @@ interface GymDay {
 
 @Component({
   selector: 'app-weekly',
+  imports: [NotePanel],
+  styleUrl: './weekly.scss',
   templateUrl: './weekly.html',
 })
 export class Weekly {
   private readonly api = inject(Api);
 
   protected readonly review = signal<WeeklyReviewResponse | null>(null);
-  protected readonly mainFocusInput = signal('');
-  protected readonly readingInput = signal('');
   protected readonly newWin = signal('');
 
   protected readonly gymDays = computed<GymDay[]>(() => {
@@ -44,28 +46,22 @@ export class Weekly {
     this.loadReview();
   }
 
-  setMainFocusInput(value: string): void {
-    this.mainFocusInput.set(value);
+  addFocusEntry(text: string): void {
+    this.api.invoke(addFocusEntryFn, { body: { text } }).then((review) => this.review.set(review));
   }
 
-  setReadingInput(value: string): void {
-    this.readingInput.set(value);
+  addReadingEntry(text: string): void {
+    this.api
+      .invoke(addReadingEntryFn, { body: { text } })
+      .then((review) => this.review.set(review));
+  }
+
+  addTodoEntry(text: string): void {
+    this.api.invoke(addTodoEntryFn, { body: { text } }).then((review) => this.review.set(review));
   }
 
   setNewWin(value: string): void {
     this.newWin.set(value);
-  }
-
-  saveMainFocus(): void {
-    this.api
-      .invoke(updateWeeklyMainFocusFn, { body: { text: this.mainFocusInput() } })
-      .then((review) => this.review.set(review));
-  }
-
-  saveReading(): void {
-    this.api
-      .invoke(updateWeeklyReadingFn, { body: { text: this.readingInput() } })
-      .then((review) => this.review.set(review));
   }
 
   addWin(): void {
@@ -80,10 +76,6 @@ export class Weekly {
   }
 
   private loadReview(): void {
-    this.api.invoke(getWeeklyReview, {}).then((review) => {
-      this.review.set(review);
-      this.mainFocusInput.set(review.mainFocus ?? '');
-      this.readingInput.set(review.reading ?? '');
-    });
+    this.api.invoke(getWeeklyReview, {}).then((review) => this.review.set(review));
   }
 }

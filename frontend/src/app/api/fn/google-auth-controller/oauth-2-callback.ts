@@ -30,4 +30,4 @@ export function oauth2Callback(
   );
 }
 
-oauth2Callback.PATH = '/calendar/google/oauth2callback';
+oauth2Callback.PATH = '/google/oauth2callback';

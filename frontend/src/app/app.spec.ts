@@ -34,15 +34,15 @@ describe('App', () => {
     expect(linkTexts).toEqual([
       'Today',
       'Calendar',
+      'Weekly',
+      'Quarterly',
+      'Yearly',
       'Training',
       'Nutrition',
       'Goals',
       'Money',
       'Bucket List',
       'Habits',
-      'Weekly',
-      'Quarterly',
-      'Yearly',
     ]);
   });
 });

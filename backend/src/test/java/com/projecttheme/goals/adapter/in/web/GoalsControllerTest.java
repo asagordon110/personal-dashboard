@@ -3,6 +3,8 @@ package com.projecttheme.goals.adapter.in.web;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.assertj.MockMvcTester.create;
 
+import com.projecttheme.goals.application.port.in.CompleteGoal;
+import com.projecttheme.goals.application.port.in.CreateGoal;
 import com.projecttheme.goals.application.port.in.GetGoals;
 import com.projecttheme.goals.application.port.in.UpdateGoalProgress;
 import com.projecttheme.goals.domain.Goal;
@@ -24,7 +26,11 @@ class GoalsControllerTest {
 
   @MockitoBean private GetGoals getGoals;
 
+  @MockitoBean private CreateGoal createGoal;
+
   @MockitoBean private UpdateGoalProgress updateGoalProgress;
+
+  @MockitoBean private CompleteGoal completeGoal;
 
   @Test
   void listsGoals() {
@@ -32,7 +38,12 @@ class GoalsControllerTest {
         .willReturn(
             List.of(
                 new Goal(
-                    1, "Save toward $10k", LocalDate.of(2027, 12, 31), LinkedComponent.MONEY, 0)));
+                    1,
+                    "Save toward $10k",
+                    LocalDate.of(2027, 12, 31),
+                    LinkedComponent.MONEY,
+                    0,
+                    false)));
 
     create(mockMvc)
         .get()
@@ -45,10 +56,44 @@ class GoalsControllerTest {
   }
 
   @Test
+  void createsAGoal() {
+    given(createGoal.createGoal("Learn Spanish", LocalDate.of(2026, 12, 31), null))
+        .willReturn(new Goal(2, "Learn Spanish", LocalDate.of(2026, 12, 31), null, 0, false));
+
+    create(mockMvc)
+        .post()
+        .uri("/goals")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"title\":\"Learn Spanish\",\"targetDate\":\"2026-12-31\"}")
+        .assertThat()
+        .hasStatusOk()
+        .bodyJson()
+        .extractingPath("$.title")
+        .isEqualTo("Learn Spanish");
+  }
+
+  @Test
+  void rejectsABlankTitleWhenCreating() {
+    create(mockMvc)
+        .post()
+        .uri("/goals")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"title\":\"\",\"targetDate\":\"2026-12-31\"}")
+        .assertThat()
+        .hasStatus(HttpStatus.BAD_REQUEST);
+  }
+
+  @Test
   void updatesProgress() {
     given(updateGoalProgress.updateGoalProgress(1, 40))
         .willReturn(
-            new Goal(1, "Save toward $10k", LocalDate.of(2027, 12, 31), LinkedComponent.MONEY, 40));
+            new Goal(
+                1,
+                "Save toward $10k",
+                LocalDate.of(2027, 12, 31),
+                LinkedComponent.MONEY,
+                40,
+                false));
 
     create(mockMvc)
         .patch()
@@ -71,5 +116,27 @@ class GoalsControllerTest {
         .content("{\"progressPercent\":101}")
         .assertThat()
         .hasStatus(HttpStatus.BAD_REQUEST);
+  }
+
+  @Test
+  void completesAGoal() {
+    given(completeGoal.completeGoal(1))
+        .willReturn(
+            new Goal(
+                1,
+                "Save toward $10k",
+                LocalDate.of(2027, 12, 31),
+                LinkedComponent.MONEY,
+                40,
+                true));
+
+    create(mockMvc)
+        .patch()
+        .uri("/goals/1/complete")
+        .assertThat()
+        .hasStatusOk()
+        .bodyJson()
+        .extractingPath("$.completed")
+        .isEqualTo(true);
   }
 }

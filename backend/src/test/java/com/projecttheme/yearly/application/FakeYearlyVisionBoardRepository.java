@@ -1,64 +1,28 @@
 package com.projecttheme.yearly.application;
 
 import com.projecttheme.yearly.application.port.out.YearlyVisionBoardRepository;
+import com.projecttheme.yearly.domain.YearlyNotePanel;
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 class FakeYearlyVisionBoardRepository implements YearlyVisionBoardRepository {
 
-  private final Map<Integer, String> lifeVision = new HashMap<>();
-  private final Map<Integer, String> yearlyGoals = new HashMap<>();
-  private final Map<Integer, String> focusNeeded = new HashMap<>();
-  private final Map<Integer, String> changesNeeded = new HashMap<>();
-  private final Map<Integer, String> reading = new HashMap<>();
+  private final Map<Integer, Map<YearlyNotePanel, List<String>>> entriesByYear = new HashMap<>();
 
   @Override
-  public String getLifeVision(int year) {
-    return lifeVision.getOrDefault(year, "");
+  public List<String> findNoteEntries(int year, YearlyNotePanel panel) {
+    return entriesByYear.getOrDefault(year, Map.of()).getOrDefault(panel, List.of());
   }
 
   @Override
-  public void setLifeVision(int year, String text) {
-    lifeVision.put(year, text);
-  }
-
-  @Override
-  public String getYearlyGoals(int year) {
-    return yearlyGoals.getOrDefault(year, "");
-  }
-
-  @Override
-  public void setYearlyGoals(int year, String text) {
-    yearlyGoals.put(year, text);
-  }
-
-  @Override
-  public String getFocusNeeded(int year) {
-    return focusNeeded.getOrDefault(year, "");
-  }
-
-  @Override
-  public void setFocusNeeded(int year, String text) {
-    focusNeeded.put(year, text);
-  }
-
-  @Override
-  public String getChangesNeeded(int year) {
-    return changesNeeded.getOrDefault(year, "");
-  }
-
-  @Override
-  public void setChangesNeeded(int year, String text) {
-    changesNeeded.put(year, text);
-  }
-
-  @Override
-  public String getReading(int year) {
-    return reading.getOrDefault(year, "");
-  }
-
-  @Override
-  public void setReading(int year, String text) {
-    reading.put(year, text);
+  public void addNoteEntry(int year, YearlyNotePanel panel, String text) {
+    Map<YearlyNotePanel, List<String>> panels =
+        entriesByYear.computeIfAbsent(year, key -> new EnumMap<>(YearlyNotePanel.class));
+    List<String> updated = new ArrayList<>(panels.getOrDefault(panel, List.of()));
+    updated.add(text);
+    panels.put(panel, updated);
   }
 }

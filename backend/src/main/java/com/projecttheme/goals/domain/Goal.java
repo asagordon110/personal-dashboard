@@ -7,4 +7,5 @@ public record Goal(
     String title,
     LocalDate targetDate,
     LinkedComponent linkedComponent,
-    int progressPercent) {}
+    int progressPercent,
+    boolean completed) {}

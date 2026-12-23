@@ -17,7 +17,8 @@ class UpdateGoalProgressServiceTest {
   void updatesProgressViaTheRepository() {
     FakeGoalRepository repository = new FakeGoalRepository();
     repository.goal =
-        new Goal(1, "Save toward $10k", LocalDate.of(2027, 12, 31), LinkedComponent.MONEY, 0);
+        new Goal(
+            1, "Save toward $10k", LocalDate.of(2027, 12, 31), LinkedComponent.MONEY, 0, false);
     UpdateGoalProgressService service = new UpdateGoalProgressService(repository);
 
     Goal updated = service.updateGoalProgress(1, 40);
@@ -56,13 +57,33 @@ class UpdateGoalProgressServiceTest {
               lastUpdatedProgress == null
                   ? g
                   : new Goal(
-                      g.id(), g.title(), g.targetDate(), g.linkedComponent(), lastUpdatedProgress));
+                      g.id(),
+                      g.title(),
+                      g.targetDate(),
+                      g.linkedComponent(),
+                      lastUpdatedProgress,
+                      g.completed()));
     }
 
     @Override
     public void updateProgress(long id, int progressPercent) {
       lastUpdatedId = id;
       lastUpdatedProgress = progressPercent;
+    }
+
+    @Override
+    public Goal create(String title, LocalDate targetDate, LinkedComponent linkedComponent) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void complete(long id) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public List<Goal> findByTargetDateBetween(LocalDate start, LocalDate end) {
+      throw new UnsupportedOperationException();
     }
   }
 }

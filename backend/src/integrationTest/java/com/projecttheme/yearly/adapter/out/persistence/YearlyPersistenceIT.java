@@ -3,6 +3,7 @@ package com.projecttheme.yearly.adapter.out.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.projecttheme.yearly.domain.FocusBucket;
+import com.projecttheme.yearly.domain.YearlyNotePanel;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,24 +41,20 @@ class YearlyPersistenceIT {
   @Autowired private FocusBucketRepositoryAdapter focusBucketAdapter;
 
   @Test
-  void returnsEmptyStringWhenNoPanelRowExistsYetForTheYear() {
-    assertThat(boardAdapter.getLifeVision(2031)).isEmpty();
+  void returnsNoEntriesWhenNothingSavedYetForTheYear() {
+    assertThat(boardAdapter.findNoteEntries(2031, YearlyNotePanel.LIFE_VISION)).isEmpty();
   }
 
   @Test
-  void createsThePanelRowOnFirstWriteAndUpdatesItOnSubsequentWrites() {
-    boardAdapter.setLifeVision(2032, "See the world");
+  void addsEntriesInInsertionOrderAndKeepsPanelsIndependent() {
+    boardAdapter.addNoteEntry(2032, YearlyNotePanel.LIFE_VISION, "See the world");
+    boardAdapter.addNoteEntry(2032, YearlyNotePanel.LIFE_VISION, "See the world, twice");
+    boardAdapter.addNoteEntry(2032, YearlyNotePanel.YEARLY_GOALS, "Run a marathon");
 
-    assertThat(boardAdapter.getLifeVision(2032)).isEqualTo("See the world");
-
-    boardAdapter.setYearlyGoals(2032, "Run a marathon");
-
-    assertThat(boardAdapter.getLifeVision(2032)).isEqualTo("See the world");
-    assertThat(boardAdapter.getYearlyGoals(2032)).isEqualTo("Run a marathon");
-
-    boardAdapter.setLifeVision(2032, "See the world, twice");
-
-    assertThat(boardAdapter.getLifeVision(2032)).isEqualTo("See the world, twice");
+    assertThat(boardAdapter.findNoteEntries(2032, YearlyNotePanel.LIFE_VISION))
+        .containsExactly("See the world", "See the world, twice");
+    assertThat(boardAdapter.findNoteEntries(2032, YearlyNotePanel.YEARLY_GOALS))
+        .containsExactly("Run a marathon");
   }
 
   @Test

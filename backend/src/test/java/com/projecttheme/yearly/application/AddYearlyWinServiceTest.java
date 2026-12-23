@@ -22,6 +22,7 @@ class AddYearlyWinServiceTest {
             new FakeYearlyVisionBoardRepository(),
             winRepository,
             new FakeFocusBucketRepository(),
+            new FakeGetGoalsByTargetDateRange(),
             CLOCK);
     AddYearlyWinService service =
         new AddYearlyWinService(winRepository, getYearlyVisionBoard, CLOCK);
@@ -40,6 +41,7 @@ class AddYearlyWinServiceTest {
             new FakeYearlyVisionBoardRepository(),
             winRepository,
             new FakeFocusBucketRepository(),
+            new FakeGetGoalsByTargetDateRange(),
             CLOCK);
     AddYearlyWinService service =
         new AddYearlyWinService(winRepository, getYearlyVisionBoard, CLOCK);

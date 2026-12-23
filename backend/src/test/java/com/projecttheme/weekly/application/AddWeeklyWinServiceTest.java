@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.projecttheme.weekly.application.port.in.GetWeeklyReview;
 import com.projecttheme.weekly.application.port.out.WeeklyReviewRepository;
+import com.projecttheme.weekly.domain.WeeklyNotePanel;
 import com.projecttheme.weekly.domain.WeeklyReviewSummary;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class AddWeeklyWinServiceTest {
@@ -36,22 +36,12 @@ class AddWeeklyWinServiceTest {
     String savedText;
 
     @Override
-    public Optional<String> findMainFocus(LocalDate weekStart) {
+    public List<String> findNoteEntries(LocalDate weekStart, WeeklyNotePanel panel) {
       throw new UnsupportedOperationException();
     }
 
     @Override
-    public void saveMainFocus(LocalDate weekStart, String mainFocus) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Optional<String> findReading(LocalDate weekStart) {
-      throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void saveReading(LocalDate weekStart, String reading) {
+    public void addNoteEntry(LocalDate weekStart, WeeklyNotePanel panel, String text) {
       throw new UnsupportedOperationException();
     }
 
@@ -70,7 +60,13 @@ class AddWeeklyWinServiceTest {
   private static final class FakeGetWeeklyReview implements GetWeeklyReview {
     final WeeklyReviewSummary summary =
         new WeeklyReviewSummary(
-            LocalDate.of(2026, 12, 21), "", "", List.of("Hit every workout"), List.of());
+            LocalDate.of(2026, 12, 21),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of("Hit every workout"),
+            List.of(),
+            List.of());
 
     @Override
     public WeeklyReviewSummary getWeeklyReview() {
