@@ -128,6 +128,26 @@ Each component is delivered as a slice: Flyway migration, domain logic, REST end
 - Below the panels: a user-managed list of "focus buckets" (title + free-text body), added over the year. Add-only for v1.
 - Also includes the same wins list as the weekly/quarterly reviews.
 
+### 4.13 Reference data — **status: planned**
+
+Free public data that improves the Training, Nutrition and Money pages. Common rules:
+
+- Data is imported or refreshed on demand and stored in Postgres. Pages never call an outside service to render, and keep working offline.
+- Requests send no personal data (weight, balances, income).
+- API keys live in `config/application-local.yml` (section 5.4).
+- Each source gets an ADR (section 9.4) covering its license, and sits behind an out-port (section 6.1).
+- Show the source and the date of the data next to any figure taken from it.
+
+| Source | Used for | Terms | Key |
+|---|---|---|---|
+| [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | Exercise names, muscles, equipment, instructions on the Training page | Data is public domain (Unlicense). Do not import the images: their copyright is unclear. | None |
+| [USDA FoodData Central](https://fdc.nal.usda.gov/api-guide) | Calories and macros for recipes and grocery lists (section 4.4) | Public domain (CC0); cite the source. 1,000 requests per hour. | Free |
+| [IRS annual limits](https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500) | IRA contribution limit on the Money page (2027: $7,500) | US government publication. Entered by hand as a setting with its tax year; update yearly. | None |
+| [FRED series `SNDR`](https://fred.stlouisfed.org/series/SNDR) | National average savings rate, as a baseline for comparing high-yield accounts | Public domain, citation requested | Free |
+| BLS average price data | Grocery price estimates for the calorie surplus | US government data; national and regional averages, not store prices | Optional free key |
+
+Not planned: Open Food Facts (only needed for barcode lookup) and wger (overlaps with this app; AGPL).
+
 ## 5. Platform and technology
 
 ### 5.1 Stack
@@ -353,11 +373,17 @@ Record each significant decision in `docs/adr/NNNN-title.md` (context, decision,
 11. **Yearly vision board** (four panels, focus buckets, reading notes, wins).
 12. **Morning brief by Gmail** at 6am, reusing the Today query.
 13. Delete `legacy/python-prototype/` once everything is ported.
+14. **Exercise library** (section 4.13): import free-exercise-db from a pinned release and pick exercises from it on the Training page.
+15. **Food data** (section 4.13): search FoodData Central and save chosen foods locally, as the base for recipes and grocery lists.
+16. **Money reference figures** (section 4.13): IRA limit setting and the national average savings rate.
+17. **Grocery price estimates** (section 4.13): BLS average prices feeding the grocery cost on the Money page. Depends on step 15.
 
 ## 12. Open questions for the owner
 
 - Equipment: full commercial gym, or anything missing (for example, no sled or rower)?
 - Java 25 now (needs install) or start on the installed Java 21?
+- Protein target: keep 1 g per lb (180 g at 180 lb), or lower it? The International Society of Sports Nutrition range of 1.4–2.0 g per kg is about 115–165 g.
+- Calorie estimate: replace the 15 kcal per lb placeholder with Mifflin-St Jeor? It needs height, age and sex, kept in local config or the database.
 
 ## 13. Decisions log (answered questions)
 
