@@ -33,3 +33,21 @@ to run every check required before a merge (SPEC.md 8.3, 9.1).
 ## Git
 
 This repository is local only. It has no remote; do not add one without deciding to.
+
+Privacy Policy for morning-brief
+
+Last updated: December 22, 2026
+
+morning-brief is a personal app built and used by its owner, Asa Gordon. It creates a morning summary from the owner's own Gmail and Google Calendar accounts.
+
+Information the app accesses: The app uses Google's OAuth sign-in to read the owner's Gmail and Google Calendar data, limited to what the app needs to build the morning summary.
+
+How it's used: The data is used only to generate the owner's morning summary on the owner's own computer.
+
+Storage: The app runs locally. OAuth credentials are kept in the owner's local configuration file. The app does not operate a server that stores user data.
+
+Sharing: The app does not sell, rent, or share Google user data with third parties. Data is sent only to Google's APIs as needed to access the owner's accounts.
+
+Google API Services User Data Policy: The app's use and transfer of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements.
+
+Contact: Questions about this policy can be sent to asagordon110@gmail.com.
